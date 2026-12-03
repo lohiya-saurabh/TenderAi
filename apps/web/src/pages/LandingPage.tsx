@@ -20,8 +20,8 @@ import { useReveal } from '@/hooks/useReveal.js';
  * screenshots with example data, labelled as examples.
  */
 
-/** Self-hosted product video; set `src` (and `captions`, WebVTT) when it exists. */
-const VIDEO: { src?: string; captions?: string } = {};
+/** Self-hosted pitch video and its captions, rendered by scripts/pitch-video (example data). */
+const VIDEO = { src: '/landing/pitch.mp4', captions: '/landing/pitch.vtt' };
 
 const PROBLEMS = [
   {
