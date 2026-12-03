@@ -155,7 +155,7 @@ export const IngestedDocumentsSection: React.FC<IngestedDocumentsSectionProps> =
                     <button
                       type="button"
                       onClick={() => onDownload(doc.id)}
-                      className="text-foreground font-semibold underline hover:text-vermilion transition-colors flex items-center gap-1 cursor-pointer"
+                      className="text-foreground font-semibold underline hover:text-primary transition-colors flex items-center gap-1 cursor-pointer"
                       title="Download PDF"
                     >
                       <Download className="h-3 w-3" />

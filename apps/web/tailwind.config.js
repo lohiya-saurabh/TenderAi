@@ -24,17 +24,6 @@ export default {
         primary: {
           DEFAULT: 'hsl(var(--primary))',
           foreground: 'hsl(var(--primary-foreground))',
-          50: '#f2f5ff',
-          100: '#e6eeff',
-          200: '#ccdaff',
-          300: '#93a9ef',
-          400: '#5b78dc',
-          500: '#2549c9',
-          600: '#1a3698',
-          700: '#152c7d',
-          800: '#112361',
-          900: '#0c1946',
-          950: '#070f2b',
         },
         secondary: {
           DEFAULT: 'hsl(var(--secondary))',
@@ -60,12 +49,10 @@ export default {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
-        vermilion: {
-          DEFAULT: 'var(--vermilion)',
-          hover: 'var(--vermilion-hover)',
-          subtle: 'var(--vermilion-subtle)',
-          border: 'var(--vermilion-border)',
-          glow: 'var(--vermilion-subtle)',
+        marker: 'hsl(var(--marker))',
+        quote: {
+          DEFAULT: 'hsl(var(--quote-bg))',
+          border: 'hsl(var(--quote-border))',
         },
         success: {
           DEFAULT: 'hsl(var(--success))',
@@ -85,6 +72,17 @@ export default {
         sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
         mono: ['JetBrains Mono', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
         serif: ['"Source Serif 4"', 'Georgia', 'serif'],
+        // Marketing headlines: the serif at its display optical size (docs/DESIGN.md).
+        display: ['"Source Serif 4"', 'Georgia', 'serif'],
+      },
+      boxShadow: {
+        // Floating layers on marketing pages: a sheet of paper, a pinned note.
+        page: '0 30px 60px -30px hsl(var(--foreground) / 0.25)',
+        pin: '0 12px 30px -18px hsl(var(--foreground) / 0.35)',
+      },
+      transitionTimingFunction: {
+        out: 'var(--ease-out)',
+        'in-out': 'var(--ease-in-out)',
       },
       keyframes: {
         'accordion-down': {

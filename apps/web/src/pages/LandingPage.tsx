@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import { PublicNav } from '@/components/layout/PublicNav.js';
 import { PublicFooter } from '@/components/layout/PublicFooter.js';
 import { PlanCards } from '@/components/billing/PlanCards.js';
+import { HeroTenderPage } from '@/components/landing/HeroTenderPage.js';
 import { Button } from '@/components/ui/button.js';
-import { Badge, type BadgeVariant } from '@/components/common/Badge.js';
 import {
   ArrowRight,
   BookOpenCheck,
@@ -24,36 +24,6 @@ import {
  * a source, no "deterministic extraction" (extraction uses an AI model and is validated against
  * the source), no export or discovery features that are not built yet.
  */
-
-const SAMPLE_CLAUSES: {
-  title: string;
-  page: number;
-  note: string;
-  status: string;
-  tone: BadgeVariant;
-}[] = [
-  {
-    title: 'Average annual turnover, last 3 years',
-    page: 14,
-    note: 'Linked: audited turnover certificate',
-    status: 'Met',
-    tone: 'success',
-  },
-  {
-    title: 'One similar work completed',
-    page: 15,
-    note: 'No completion certificate in your evidence',
-    status: 'Gap',
-    tone: 'danger',
-  },
-  {
-    title: 'Valid ISO 9001 certificate',
-    page: 22,
-    note: 'Expires before the bid due date',
-    status: 'Expired',
-    tone: 'warning',
-  },
-];
 
 const PROBLEMS = [
   {
@@ -159,21 +129,40 @@ export const LandingPage: React.FC = () => (
   <div className="flex min-h-screen flex-col overflow-x-hidden bg-background text-foreground">
     <PublicNav />
 
-    <Section>
-      <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
-        <div className="space-y-6 lg:col-span-7">
-          <p className="text-xs font-semibold text-primary">
-            Bid assurance for large works tenders
+    <section className="relative overflow-hidden border-b border-border">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-4 pb-20 pt-16 sm:px-6 sm:pt-24 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:pb-28">
+        <div className="space-y-7 lg:col-span-6">
+          <p className="tp-rise m-0 text-sm text-muted-foreground">
+            <span className="font-serif text-primary">§</span> Bid assurance for large works tenders
           </p>
-          <h1 className="text-3xl font-semibold leading-tight tracking-tight text-foreground sm:text-5xl">
-            Catch every disqualifying clause before you submit.
+          <h1
+            className="tp-rise m-0 text-balance font-display text-5xl font-normal leading-[1.02] tracking-[-0.02em] text-foreground [font-variation-settings:'opsz'_60] sm:text-6xl lg:text-7xl"
+            style={{ animationDelay: '80ms' }}
+          >
+            Catch every{' '}
+            <span className="relative">
+              <span
+                aria-hidden="true"
+                className="tp-marker absolute inset-x-[-0.06em] bottom-[0.08em] top-[0.42em] rounded-sm bg-marker/55"
+                style={{ animationDelay: '500ms' }}
+              />
+              <em className="relative font-normal italic">disqualifying</em>
+            </span>{' '}
+            clause
+            before you submit.
           </h1>
-          <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+          <p
+            className="tp-rise m-0 max-w-[34rem] text-pretty text-lg leading-relaxed text-muted-foreground"
+            style={{ animationDelay: '160ms' }}
+          >
             TenderPulse reads every page of the tender, lists each requirement with its exact quote
             and page, checks it against your company&apos;s evidence and shows your team what is
             still missing.
           </p>
-          <div className="flex flex-col gap-3 sm:flex-row">
+          <div
+            className="tp-rise flex flex-col gap-3 sm:flex-row"
+            style={{ animationDelay: '240ms' }}
+          >
             <Button asChild size="lg" className="gap-2">
               <Link to="/signup">
                 Start free
@@ -181,49 +170,18 @@ export const LandingPage: React.FC = () => (
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <Link to="/pricing">See pricing</Link>
+              <a href="#workflow">See how it works</a>
             </Button>
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className="m-0 text-xs text-muted-foreground">
             Free plan: one company and up to 3 tender analyses a month.
           </p>
         </div>
-
-        <div className="lg:col-span-5">
-          <div className="space-y-4 rounded-xl border border-border bg-card p-5 shadow-sm">
-            <div className="flex items-center justify-between gap-3 border-b border-border pb-3">
-              <div className="min-w-0">
-                <p className="text-2xs font-semibold text-muted-foreground">Example</p>
-                <p className="text-sm font-semibold text-foreground">
-                  Road works tender · eligibility
-                </p>
-              </div>
-              <Badge variant="warning" size="sm">
-                2 gaps to close
-              </Badge>
-            </div>
-            <ul className="space-y-2">
-              {SAMPLE_CLAUSES.map((c) => (
-                <li
-                  key={c.title}
-                  className="flex items-start justify-between gap-3 rounded-lg border border-border bg-muted/30 p-3"
-                >
-                  <div className="min-w-0">
-                    <p className="text-xs font-medium text-foreground">{c.title}</p>
-                    <p className="text-2xs text-muted-foreground">
-                      Page {c.page} · {c.note}
-                    </p>
-                  </div>
-                  <Badge variant={c.tone} size="sm" className="shrink-0">
-                    {c.status}
-                  </Badge>
-                </li>
-              ))}
-            </ul>
-          </div>
+        <div className="lg:col-span-6">
+          <HeroTenderPage />
         </div>
       </div>
-    </Section>
+    </section>
 
     <Section id="features" muted>
       <SectionTitle

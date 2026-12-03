@@ -8,6 +8,7 @@ Start with the root [README](../README.md) for a quick start. The engineering ru
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | [PRODUCT.md](PRODUCT.md)           | What we build and for whom: bidder workflows, the company capability profile, MVP scope                              |
 | [DOMAIN.md](DOMAIN.md)             | Indian public procurement (tender anatomy, two-packet bidding, disqualification cases) and the ubiquitous language   |
+| [DESIGN.md](DESIGN.md)             | Visual direction (Ledger & Marker): palette, type, motion and the citation pin, implemented as tokens in `apps/web`  |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Services, code layout, the upload → outbox → queue → worker → completion flow, adapters, failure handling            |
 | [API.md](API.md)                   | Every HTTP route of the API and the internal AI worker routes                                                        |
 | [AI_PIPELINE.md](AI_PIPELINE.md)   | Extraction stages, the LangGraph workflow, the model rotation and rate limits, retrieval, human review, benchmarking |

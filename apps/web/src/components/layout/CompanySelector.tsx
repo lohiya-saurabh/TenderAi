@@ -117,7 +117,7 @@ export const CompanySelector: React.FC = () => {
                   className={cn(
                     'w-full flex items-start justify-between p-2 rounded-lg text-left transition-colors border',
                     isSelected
-                      ? 'bg-vermilion-subtle border-vermilion-border text-foreground font-medium'
+                      ? 'bg-primary/10 border-primary/40 text-foreground font-medium'
                       : 'border-transparent hover:bg-accent/80 text-muted-foreground hover:text-foreground',
                   )}
                 >
@@ -125,7 +125,7 @@ export const CompanySelector: React.FC = () => {
                     <div
                       className={cn(
                         'text-xs font-semibold truncate',
-                        isSelected ? 'text-vermilion' : 'text-foreground',
+                        isSelected ? 'text-primary' : 'text-foreground',
                       )}
                     >
                       {company.legalName}
