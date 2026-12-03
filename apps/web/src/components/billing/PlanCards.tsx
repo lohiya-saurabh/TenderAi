@@ -2,10 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getPlans, type PlanDefinition, type BillingInterval } from '@/api/billing.js';
 import { Button } from '@/components/ui/button.js';
-import { Badge } from '@/components/ui/badge.js';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card.js';
-import { Check, ArrowRight, Building2, Users, FileText, HardDrive, Sparkles } from 'lucide-react';
-import { enumLabel } from '@/lib/utils.js';
+import { Badge } from '@/components/common/Badge.js';
+import { Check, ArrowRight } from 'lucide-react';
 
 const CANONICAL_PLANS: PlanDefinition[] = [
   {
@@ -156,234 +154,178 @@ export const PlanCards: React.FC<PlanCardsProps> = ({
       : plans;
 
   const isAnnual = billingInterval === 'ANNUAL';
+  const count = displayedPlans.length;
 
   return (
-    <div className="space-y-8">
-      {/* Billing Interval Toggle */}
+    <div className="space-y-6">
       {showToggle && (
-        <div className="flex items-center justify-center gap-3">
-          <div className="bg-card border border-border p-1 rounded-lg inline-flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => setBillingInterval('MONTHLY')}
-              className={`px-4 py-1.5 rounded-md text-xs font-semibold transition-all ${
-                billingInterval === 'MONTHLY'
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              Monthly billing
-            </button>
-            <button
-              type="button"
-              onClick={() => setBillingInterval('ANNUAL')}
-              className={`px-4 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 ${
-                billingInterval === 'ANNUAL'
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              <span>Annual billing</span>
-              <span className="text-2xs px-1.5 py-0.5 rounded bg-warning/15 text-warning dark:text-warning tabular-nums border border-warning/25">
-                Save 20%
-              </span>
-            </button>
+        <div className="flex justify-center">
+          <div
+            role="group"
+            aria-label="Billing interval"
+            className="inline-flex items-center gap-0.5 rounded-md border border-border bg-muted/40 p-0.5"
+          >
+            {(['MONTHLY', 'ANNUAL'] as const).map((interval) => {
+              const on = billingInterval === interval;
+              return (
+                <button
+                  key={interval}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setBillingInterval(interval)}
+                  className={`inline-flex h-7 items-center gap-1.5 rounded px-3 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                    on
+                      ? 'bg-card text-foreground ring-1 ring-border'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {interval === 'MONTHLY' ? 'Monthly' : 'Annual'}
+                  {interval === 'ANNUAL' && (
+                    <Badge variant="success" size="sm">
+                      Save 20%
+                    </Badge>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
 
-      {/* Plans Grid */}
-      <div
-        className={`grid gap-6 ${
+      {/* One ruled sheet, a column per plan: hairlines come from the 1px gap over the border colour. */}
+      <ul
+        className={`m-0 grid list-none gap-px overflow-hidden rounded-lg border border-border bg-border p-0 ${
           displayMode === 'flagship'
-            ? 'grid-cols-1 md:grid-cols-3 max-w-5xl mx-auto'
-            : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5'
+            ? 'mx-auto max-w-5xl grid-cols-1 md:grid-cols-3'
+            : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-5'
         }`}
       >
-        {displayedPlans.map((plan) => {
+        {displayedPlans.map((plan, i) => {
           const price = isAnnual
             ? (plan.annualMonthlyPriceInr ?? plan.monthlyPriceInr)
             : plan.monthlyPriceInr;
-
           const isHighlighted = plan.highlighted || plan.tier === 'GROWTH';
           const isBusiness = plan.tier === 'BUSINESS';
+          const e = plan.entitlements;
+          const limit = (n: number, text: string) => (n >= 9999 ? 'Unlimited' : text);
+          const limits: [string, string][] = [
+            ['Companies', limit(e['companies.max'], `${e['companies.max']}`)],
+            ['Team seats', limit(e['users.max'], `${e['users.max']}`)],
+            [
+              'Tenders a month',
+              limit(e['tender_analyses.monthly'], `${e['tender_analyses.monthly']}`),
+            ],
+            [
+              'Evidence storage',
+              e['evidence_storage.mb'] >= 1024
+                ? `${(e['evidence_storage.mb'] / 1024).toFixed(0)} GB`
+                : `${e['evidence_storage.mb']} MB`,
+            ],
+          ];
+          // An odd last plan spans the two-column (sm) layout instead of leaving an empty cell.
+          const spanLast =
+            displayMode !== 'flagship' && i === count - 1 && count % 2 === 1
+              ? 'sm:col-span-2 lg:col-span-1'
+              : '';
 
           return (
-            <Card
+            <li
               key={plan.tier}
-              className={`flex flex-col justify-between relative transition-all duration-200 ${
-                isHighlighted
-                  ? 'border-primary shadow-xl bg-card ring-1 ring-primary'
-                  : 'border-border bg-card hover:border-foreground/30'
-              }`}
+              className={`relative isolate flex flex-col bg-card p-5 ${spanLast}`}
             >
               {isHighlighted && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
-                  <span className="inline-flex items-center gap-1 whitespace-nowrap px-3 py-0.5 rounded-full bg-primary text-primary-foreground text-2xs font-bold">
-                    <Sparkles className="h-3 w-3" />
-                    <span>Most popular</span>
-                  </span>
-                </div>
+                <>
+                  {/* Tint under the content; the cell stays opaque so the hairline gap stays a line. */}
+                  <span aria-hidden="true" className="absolute inset-0 -z-10 bg-primary/5" />
+                  <span aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-primary" />
+                </>
               )}
 
-              {isBusiness && !isHighlighted && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
-                  <span className="inline-flex items-center gap-1 whitespace-nowrap px-2.5 py-0.5 rounded-full bg-muted border border-border text-foreground text-2xs font-semibold">
-                    High volume
-                  </span>
-                </div>
-              )}
-
-              <CardHeader className="space-y-2 pb-4 pt-5">
-                <div className="flex items-center justify-between">
-                  <Badge variant={isHighlighted ? 'default' : 'outline'} className="text-2xs">
-                    {enumLabel(plan.tier)}
+              <div className="flex min-h-6 items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-foreground">{plan.name}</h3>
+                {isHighlighted ? (
+                  <Badge variant="primary" size="sm">
+                    Most popular
                   </Badge>
+                ) : isBusiness ? (
+                  <Badge variant="neutral" size="sm">
+                    High volume
+                  </Badge>
+                ) : null}
+              </div>
+              <p className="mt-1 line-clamp-3 text-xs sm:min-h-[3lh] leading-relaxed text-muted-foreground">
+                {plan.description}
+              </p>
+
+              <div className="mt-5">
+                <div className="flex items-baseline gap-1.5">
+                  <span className="font-display text-4xl tracking-tight text-foreground tabular-nums">
+                    {price !== null ? `₹${price.toLocaleString('en-IN')}` : 'Custom'}
+                  </span>
+                  {price !== null && <span className="text-xs text-muted-foreground">/ month</span>}
                 </div>
+                <p className="mt-1 text-2xs text-muted-foreground tabular-nums">
+                  {price === null
+                    ? 'Contract priced to your volume'
+                    : price === 0
+                      ? 'No card required'
+                      : isAnnual
+                        ? `Billed annually, ₹${(price * 12).toLocaleString('en-IN')} a year`
+                        : 'Billed monthly'}
+                </p>
+              </div>
 
-                <CardTitle className="text-lg font-semibold text-foreground">{plan.name}</CardTitle>
-
-                <CardDescription className="text-xs text-muted-foreground min-h-[48px] line-clamp-3 leading-relaxed">
-                  {plan.description}
-                </CardDescription>
-
-                {/* Price Display */}
-                <div className="pt-2">
-                  {price !== null ? (
-                    <div>
-                      <div className="flex items-baseline gap-1">
-                        <span className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
-                          ₹{price.toLocaleString('en-IN')}
-                        </span>
-                        <span className="text-xs text-muted-foreground font-medium">/ month</span>
-                      </div>
-                      {isAnnual && price > 0 ? (
-                        <p className="text-2xs text-muted-foreground font-mono mt-0.5">
-                          Billed annually (₹{(price * 12).toLocaleString('en-IN')} / yr)
-                        </p>
-                      ) : price === 0 ? (
-                        <p className="text-2xs text-muted-foreground font-mono mt-0.5">
-                          Free forever &bull; No card required
-                        </p>
-                      ) : (
-                        <p className="text-2xs text-muted-foreground font-mono mt-0.5">
-                          Billed monthly
-                        </p>
-                      )}
-                    </div>
-                  ) : (
-                    <div>
-                      <span className="text-2xl sm:text-3xl font-extrabold text-foreground">
-                        Custom
-                      </span>
-                      <p className="text-2xs text-muted-foreground font-mono mt-0.5">
-                        Tailored enterprise contract
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </CardHeader>
-
-              <CardContent className="space-y-4 pt-0 flex-1 flex flex-col justify-between">
-                {/* Entitlement Metrics */}
-                <div className="space-y-2 pt-2 border-t border-border/60 text-xs">
-                  <div className="flex items-center justify-between text-muted-foreground">
-                    <span className="flex items-center gap-1.5">
-                      <Building2 className="h-3.5 w-3.5 text-primary shrink-0" />
-                      <span>Companies</span>
-                    </span>
-                    <span className="font-semibold text-foreground tabular-nums text-2xs">
-                      {plan.entitlements['companies.max'] >= 9999
-                        ? 'Unlimited'
-                        : `${plan.entitlements['companies.max']} ${
-                            plan.entitlements['companies.max'] === 1 ? 'Entity' : 'Entities'
-                          }`}
-                    </span>
+              <dl className="mt-5 space-y-2 border-t border-border pt-4 text-xs">
+                {limits.map(([label, value]) => (
+                  <div key={label} className="flex items-end gap-2">
+                    <dt className="whitespace-nowrap text-muted-foreground">{label}</dt>
+                    <span
+                      aria-hidden="true"
+                      className="mb-1 flex-1 border-b border-dotted border-border"
+                    />
+                    <dd className="m-0 whitespace-nowrap font-medium text-foreground tabular-nums">
+                      {value}
+                    </dd>
                   </div>
+                ))}
+              </dl>
 
-                  <div className="flex items-center justify-between text-muted-foreground">
-                    <span className="flex items-center gap-1.5">
-                      <Users className="h-3.5 w-3.5 text-primary shrink-0" />
-                      <span>Team seats</span>
-                    </span>
-                    <span className="font-semibold text-foreground tabular-nums text-2xs">
-                      {plan.entitlements['users.max'] >= 9999
-                        ? 'Unlimited'
-                        : `${plan.entitlements['users.max']} users`}
-                    </span>
-                  </div>
+              {!compact && (
+                <ul className="m-0 mt-4 list-none space-y-1.5 border-t border-border p-0 pt-4">
+                  {plan.features.map((feat) => (
+                    <li key={feat} className="flex items-start gap-2 text-xs text-muted-foreground">
+                      <Check
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary"
+                        aria-hidden="true"
+                      />
+                      <span className="leading-snug">{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
 
-                  <div className="flex items-center justify-between text-muted-foreground">
-                    <span className="flex items-center gap-1.5">
-                      <FileText className="h-3.5 w-3.5 text-primary shrink-0" />
-                      <span>Analyses / mo</span>
-                    </span>
-                    <span className="font-semibold text-foreground tabular-nums text-2xs">
-                      {plan.entitlements['tender_analyses.monthly'] >= 9999
-                        ? 'Unlimited'
-                        : `${plan.entitlements['tender_analyses.monthly']} / mo`}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between text-muted-foreground">
-                    <span className="flex items-center gap-1.5">
-                      <HardDrive className="h-3.5 w-3.5 text-primary shrink-0" />
-                      <span>Evidence vault</span>
-                    </span>
-                    <span className="font-semibold text-foreground tabular-nums text-2xs">
-                      {plan.entitlements['evidence_storage.mb'] >= 1024
-                        ? `${(plan.entitlements['evidence_storage.mb'] / 1024).toFixed(0)} GB`
-                        : `${plan.entitlements['evidence_storage.mb']} MB`}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Features List */}
-                {!compact && (
-                  <div className="space-y-2 pt-3 border-t border-border/60">
-                    <p className="text-2xs font-semibold text-muted-foreground">Key capabilities</p>
-                    <ul className="space-y-1.5 text-xs text-muted-foreground">
-                      {plan.features.map((feat, idx) => (
-                        <li key={idx} className="flex items-start gap-2">
-                          <Check className="h-3.5 w-3.5 text-foreground shrink-0 mt-0.5" />
-                          <span className="text-2xs leading-snug">{feat}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {/* CTA Button */}
-                <div className="pt-4">
+              <div className="mt-auto pt-6">
+                <Button
+                  asChild
+                  variant={isHighlighted ? 'default' : 'outline'}
+                  className="group w-full gap-1.5"
+                >
                   {plan.tier === 'ENTERPRISE' ? (
-                    <Link to="/signup?plan=ENTERPRISE">
-                      <Button variant="outline" className="w-full text-xs font-semibold">
-                        Contact enterprise sales
-                      </Button>
-                    </Link>
+                    <Link to="/signup?plan=ENTERPRISE">Contact sales</Link>
                   ) : (
                     <Link to={`/signup?plan=${plan.tier}&interval=${billingInterval}`}>
-                      <Button
-                        variant={isHighlighted ? 'default' : 'outline'}
-                        className="w-full text-xs font-semibold gap-1.5"
-                      >
-                        <span>
-                          {isHighlighted
-                            ? 'Start Growth trial'
-                            : isBusiness
-                              ? 'Select Business'
-                              : `Select ${plan.name.replace(' Plan', '').replace(' Evaluation', '')}`}
-                        </span>
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </Button>
+                      {isHighlighted
+                        ? 'Start Growth trial'
+                        : `Choose ${plan.name.replace(/ (plan|evaluation)$/i, '')}`}
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
                     </Link>
                   )}
-                </div>
-              </CardContent>
-            </Card>
+                </Button>
+              </div>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </div>
   );
 };
