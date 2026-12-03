@@ -56,7 +56,7 @@ export const CompanySelector: React.FC = () => {
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         className={cn(
-          'inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all shadow-xs select-none',
+          'inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all select-none',
           isOpen
             ? 'bg-primary/10 border-primary text-foreground ring-1 ring-primary'
             : 'bg-card hover:bg-accent border-border text-foreground hover:text-foreground',
@@ -88,7 +88,7 @@ export const CompanySelector: React.FC = () => {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-72 sm:w-80 rounded-xl bg-card border border-border shadow-2xl p-1.5 z-50 text-xs backdrop-blur-md animate-in fade-in zoom-in-95 duration-100">
+        <div className="absolute right-0 mt-2 w-72 sm:w-80 rounded-lg bg-card border border-border shadow-2xl p-1.5 z-50 text-xs backdrop-blur-md animate-in fade-in zoom-in-95 duration-100">
           {/* Header */}
           <div className="px-3 py-2 border-b border-border/80 flex items-center justify-between">
             <div>
@@ -145,7 +145,7 @@ export const CompanySelector: React.FC = () => {
                   </div>
 
                   {isSelected && (
-                    <div className="flex items-center justify-center w-5 h-5 rounded-full bg-primary text-primary-foreground shrink-0 mt-0.5 shadow-xs">
+                    <div className="flex items-center justify-center w-5 h-5 rounded-full bg-primary text-primary-foreground shrink-0 mt-0.5">
                       <Check size={11} strokeWidth={3} />
                     </div>
                   )}
@@ -202,7 +202,7 @@ export const CompanySelector: React.FC = () => {
                   </button>
                   <button
                     type="submit"
-                    className="px-3 py-1 bg-primary text-primary-foreground rounded text-xs font-semibold hover:bg-primary/90 disabled:opacity-50 transition-colors shadow-xs"
+                    className="px-3 py-1 bg-primary text-primary-foreground rounded text-xs font-semibold hover:bg-primary/90 disabled:opacity-50 transition-colors"
                     disabled={isSubmitting || !newCompanyName.trim()}
                   >
                     {isSubmitting ? 'Registering...' : 'Add Entity'}

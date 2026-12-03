@@ -210,7 +210,7 @@ export const CompanyProfileView: React.FC<CompanyProfileViewProps> = ({
                   onClick={() => setFilterStatus(st)}
                   className={`px-2.5 py-1 text-xs rounded-full border transition-colors cursor-pointer ${
                     filterStatus === st
-                      ? 'bg-foreground text-background border-foreground font-semibold shadow-xs'
+                      ? 'bg-foreground text-background border-foreground font-semibold'
                       : 'bg-background text-muted-foreground border-border hover:text-foreground hover:bg-muted/50 font-medium'
                   }`}
                 >

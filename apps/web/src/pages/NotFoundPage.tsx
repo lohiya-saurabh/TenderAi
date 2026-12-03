@@ -7,7 +7,7 @@ import { EmptyState } from '@/components/common/EmptyState.js';
 export const NotFoundPage: React.FC = () => {
   return (
     <div className="max-w-xl mx-auto py-16 px-4">
-      <div className="bg-card border border-border rounded-xl p-8 shadow-sm text-center">
+      <div className="bg-card border border-border rounded-lg p-8 text-center">
         <EmptyState
           icon={<FileQuestion size={40} className="text-muted-foreground" />}
           title="404 — Resource Not Found"

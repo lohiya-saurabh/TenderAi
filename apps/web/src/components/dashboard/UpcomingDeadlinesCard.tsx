@@ -27,7 +27,7 @@ export const UpcomingDeadlinesCard: React.FC<UpcomingDeadlinesCardProps> = ({ bi
     .sort((a, b) => a.deadlineMs - b.deadlineMs);
 
   return (
-    <Card className="shadow-xs">
+    <Card>
       <CardHeader className="flex flex-row items-center justify-between pb-3">
         <div>
           <div className="flex items-center gap-2">
@@ -47,7 +47,7 @@ export const UpcomingDeadlinesCard: React.FC<UpcomingDeadlinesCardProps> = ({ bi
             No active tenders with pending submission deadlines.
           </div>
         ) : (
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1">
             {datedBids.slice(0, 4).map((bid) => {
               const isUrgent = bid.daysLeft <= 3 && bid.daysLeft > 0;
               const isImminent = bid.daysLeft <= 7 && bid.daysLeft > 3;
@@ -58,10 +58,12 @@ export const UpcomingDeadlinesCard: React.FC<UpcomingDeadlinesCardProps> = ({ bi
                   key={bid.id}
                   to={`/bids/${bid.id}`}
                   className={cn(
-                    'flex items-center justify-between p-4 rounded-lg bg-card/60 border transition-colors hover:bg-accent/50',
+                    'flex items-center justify-between rounded-r-md border-l-2 py-3 pl-3 pr-2 transition-colors duration-150 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     isUrgent
-                      ? 'border-destructive/40 hover:border-destructive/60'
-                      : 'border-border',
+                      ? 'border-destructive'
+                      : isImminent
+                        ? 'border-warning'
+                        : 'border-border',
                   )}
                 >
                   <div className="flex flex-col gap-0.5 min-w-0 pr-2">

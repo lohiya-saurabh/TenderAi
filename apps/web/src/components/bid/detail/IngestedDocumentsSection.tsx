@@ -37,17 +37,16 @@ export const IngestedDocumentsSection: React.FC<IngestedDocumentsSectionProps> =
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold tracking-tight text-foreground">
-            2. Ingested Tender Documents
+            Tender documents
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Extracted via Docling Document Intelligence Pipeline with cryptographic SHA-256
-            integrity
+            The files in this tender package and whether each has been read
           </p>
         </div>
 
         <div className="flex items-center gap-3">
           <span className="text-xs font-semibold text-muted-foreground">
-            {documents.length} Document{documents.length === 1 ? '' : 's'} Processed
+            {documents.length} document{documents.length === 1 ? '' : 's'}
           </span>
 
           {canUploadDoc && (
@@ -67,7 +66,7 @@ export const IngestedDocumentsSection: React.FC<IngestedDocumentsSectionProps> =
 
       {/* Uploader Box if toggled */}
       {showUploader && (
-        <div className="border border-border rounded-lg p-5 bg-card shadow-xs">
+        <div className="border border-border rounded-lg p-5 bg-card">
           <DocumentUploader
             bidId={bidId}
             onCancel={onToggleUploader}
@@ -107,7 +106,7 @@ export const IngestedDocumentsSection: React.FC<IngestedDocumentsSectionProps> =
             return (
               <div
                 key={doc.id}
-                className="border border-border rounded-lg p-4 bg-card shadow-xs flex flex-col justify-between gap-3 hover:border-border-strong transition-colors"
+                className="border border-border rounded-lg p-4 bg-card flex flex-col justify-between gap-3 hover:border-border-strong transition-colors"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">

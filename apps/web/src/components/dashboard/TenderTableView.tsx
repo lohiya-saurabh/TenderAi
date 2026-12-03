@@ -102,7 +102,7 @@ export const TenderTableSkeleton: React.FC<{
   visibleColumns: ColumnKey[];
   rows?: number;
 }> = ({ visibleColumns, rows = 8 }) => (
-  <div className="rounded-lg border border-border bg-card overflow-hidden shadow-xs">
+  <div className="rounded-lg border border-border bg-card overflow-hidden">
     <Table className="w-full min-w-[1100px] table-auto">
       <TableHeader>
         <TableRow>
@@ -263,7 +263,12 @@ function ReadinessCell({ bid }: { bid: BidSummary }) {
           {approved}/{total}
         </span>
       </div>
-      <Progress value={pct ?? 0} indicatorColor={indicatorClass} className="h-1.5 bg-muted" />
+      <Progress
+        value={pct ?? 0}
+        aria-label="Readiness"
+        indicatorColor={indicatorClass}
+        className="h-1.5 bg-muted"
+      />
     </div>
   );
 }
@@ -396,7 +401,7 @@ export const TenderTableView: React.FC<TenderTableViewProps> = ({
 
   return (
     <div className="flex flex-col">
-      <div className="rounded-lg border border-border bg-card overflow-hidden shadow-xs">
+      <div className="rounded-lg border border-border bg-card overflow-hidden">
         <Table className="w-full min-w-[1100px] table-auto">
           <TableHeader>
             <TableRow className="hover:bg-transparent border-b border-border bg-muted/40">
@@ -512,7 +517,7 @@ export const TenderTableView: React.FC<TenderTableViewProps> = ({
       </div>
 
       {/* Pagination bar */}
-      <div className="flex items-center justify-between flex-wrap gap-3 p-3 bg-card border border-border border-t-0 rounded-b-lg text-xs text-muted-foreground shadow-xs">
+      <div className="flex items-center justify-between flex-wrap gap-3 p-3 bg-card border border-border border-t-0 rounded-b-lg text-xs text-muted-foreground">
         <span>
           Showing {range.start}–{range.end} of {bids.length}
           {bids.length !== totalCount ? ` (filtered from ${totalCount})` : ''}

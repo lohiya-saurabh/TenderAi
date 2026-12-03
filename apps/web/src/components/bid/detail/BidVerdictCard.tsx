@@ -207,7 +207,7 @@ export const BidVerdictCard: React.FC<BidVerdictCardProps> = ({
   });
 
   return (
-    <section className="border border-border rounded-lg p-6 bg-card shadow-xs space-y-6 transition-colors">
+    <section className="border border-border rounded-lg p-6 bg-card space-y-6 transition-colors">
       <div>
         <div className="text-xs font-semibold mb-2 text-muted-foreground flex items-center justify-between">
           <span>Eligibility verdict</span>
@@ -283,7 +283,7 @@ export const BidVerdictCard: React.FC<BidVerdictCardProps> = ({
             <span className="text-muted-foreground">Bank solvency &amp; credit facilities</span>
             <div className="text-right">
               <span className="text-foreground font-semibold">{solvencyGate.detail}</span>
-              <span className="text-primary dark:text-primary font-bold ml-1.5">✓ PASS</span>
+              <span className="font-semibold ml-1.5 text-success">Pass</span>
             </div>
           </div>
         )}

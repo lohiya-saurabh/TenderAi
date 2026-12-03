@@ -29,7 +29,7 @@ export const CompanyProfileHeader: React.FC<CompanyProfileHeaderProps> = ({
   return (
     <div className="flex flex-col gap-4">
       {/* 1. Value Proposition Banner */}
-      <div className="bg-card border border-border rounded-xl p-4 sm:p-5 flex items-center justify-between flex-wrap gap-3 shadow-xs">
+      <div className="bg-card border border-border rounded-lg p-4 sm:p-5 flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
             <Zap className="w-5 h-5" />
@@ -55,7 +55,7 @@ export const CompanyProfileHeader: React.FC<CompanyProfileHeaderProps> = ({
       </div>
 
       {/* 2. Main Identity & Health Card */}
-      <div className="bg-card border border-border rounded-xl p-6 shadow-sm flex flex-col gap-5">
+      <div className="bg-card border border-border rounded-lg p-6 flex flex-col gap-5">
         <div className="flex justify-between items-start flex-wrap gap-4">
           {/* Company Details */}
           <div>
@@ -110,7 +110,7 @@ export const CompanyProfileHeader: React.FC<CompanyProfileHeaderProps> = ({
               variant="primary"
               size="sm"
               onClick={onAddCredential}
-              className="gap-1.5 text-xs shadow-xs"
+              className="gap-1.5 text-xs"
             >
               <Plus className="w-3.5 h-3.5" />
               Upload evidence

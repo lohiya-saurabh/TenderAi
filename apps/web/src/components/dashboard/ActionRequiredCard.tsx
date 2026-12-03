@@ -56,9 +56,9 @@ function ActionIcon({ item }: { item: ActionItem }) {
 }
 
 function urgencyBorderClass(urgency: ActionItem['urgency']): string {
-  if (urgency === 'critical') return 'border-destructive/40 hover:border-destructive/60';
-  if (urgency === 'high') return 'border-warning/40 hover:border-warning/60';
-  return 'border-border hover:border-muted-foreground/30';
+  if (urgency === 'critical') return 'border-destructive';
+  if (urgency === 'high') return 'border-warning';
+  return 'border-border';
 }
 
 export const ActionRequiredCard: React.FC<ActionRequiredCardProps> = ({
@@ -75,7 +75,7 @@ export const ActionRequiredCard: React.FC<ActionRequiredCardProps> = ({
   const displayedItems = isExpanded ? actionItems : actionItems.slice(0, MAX_VISIBLE_ITEMS);
 
   return (
-    <Card className="shadow-xs">
+    <Card>
       <CardHeader className="flex flex-row items-center justify-between pb-3">
         <div>
           <CardTitle className="text-base font-semibold">Action required</CardTitle>
@@ -111,7 +111,7 @@ export const ActionRequiredCard: React.FC<ActionRequiredCardProps> = ({
           <div className="flex flex-col gap-2.5">
             <div
               className={cn(
-                'flex flex-col gap-2.5 transition-all',
+                'flex flex-col gap-1',
                 isExpanded && 'max-h-[380px] overflow-y-auto pr-1',
               )}
             >
@@ -120,7 +120,7 @@ export const ActionRequiredCard: React.FC<ActionRequiredCardProps> = ({
                   key={item.id}
                   to={item.actionUrl}
                   className={cn(
-                    'flex items-start justify-between p-4 rounded-lg bg-card/60 border transition-colors hover:bg-accent/50',
+                    'flex items-start justify-between rounded-r-md border-l-2 py-3 pl-3 pr-2 transition-colors duration-150 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     urgencyBorderClass(item.urgency),
                   )}
                 >

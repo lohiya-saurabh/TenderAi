@@ -140,7 +140,7 @@ export const TenderListSection: React.FC<TenderListSectionProps> = ({
               className={cn(
                 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors border cursor-pointer whitespace-nowrap',
                 isSelected
-                  ? 'bg-accent text-accent-foreground border-border font-semibold shadow-xs'
+                  ? 'bg-accent text-accent-foreground border-border font-semibold'
                   : 'border-transparent text-muted-foreground hover:bg-accent/50 hover:text-foreground',
               )}
             >
@@ -161,7 +161,7 @@ export const TenderListSection: React.FC<TenderListSectionProps> = ({
       </div>
 
       {/* Toolbar: search + risk filter + result count */}
-      <div className="flex items-center gap-3 flex-wrap bg-card p-3 rounded-lg border border-border shadow-xs">
+      <div className="flex items-center gap-3 flex-wrap bg-card p-3 rounded-lg border border-border">
         <div className="relative flex-1 min-w-[220px]">
           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none flex items-center">
             <SearchIcon size={14} />

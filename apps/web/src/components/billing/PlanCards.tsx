@@ -159,13 +159,13 @@ export const PlanCards: React.FC<PlanCardsProps> = ({
       {/* Billing Interval Toggle */}
       {showToggle && (
         <div className="flex items-center justify-center gap-3">
-          <div className="bg-card border border-border p-1 rounded-lg inline-flex items-center gap-1 shadow-xs">
+          <div className="bg-card border border-border p-1 rounded-lg inline-flex items-center gap-1">
             <button
               type="button"
               onClick={() => setBillingInterval('MONTHLY')}
               className={`px-4 py-1.5 rounded-md text-xs font-semibold transition-all ${
                 billingInterval === 'MONTHLY'
-                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  ? 'bg-primary text-primary-foreground'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
@@ -176,7 +176,7 @@ export const PlanCards: React.FC<PlanCardsProps> = ({
               onClick={() => setBillingInterval('ANNUAL')}
               className={`px-4 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 ${
                 billingInterval === 'ANNUAL'
-                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  ? 'bg-primary text-primary-foreground'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
@@ -211,12 +211,12 @@ export const PlanCards: React.FC<PlanCardsProps> = ({
               className={`flex flex-col justify-between relative transition-all duration-200 ${
                 isHighlighted
                   ? 'border-primary shadow-xl bg-card ring-1 ring-primary'
-                  : 'border-border bg-card hover:border-foreground/30 shadow-xs'
+                  : 'border-border bg-card hover:border-foreground/30'
               }`}
             >
               {isHighlighted && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
-                  <span className="inline-flex items-center gap-1 whitespace-nowrap px-3 py-0.5 rounded-full bg-primary text-primary-foreground text-2xs font-bold shadow-sm">
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap px-3 py-0.5 rounded-full bg-primary text-primary-foreground text-2xs font-bold">
                     <Sparkles className="h-3 w-3" />
                     <span>Most popular</span>
                   </span>

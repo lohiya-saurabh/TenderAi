@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { LogoMark } from '@/components/layout/Logo.js';
 import { useAuth } from '@/auth/useAuth.js';
 import { useCompany } from '@/context/useCompany.js';
 import { Button } from '@/components/ui/button.js';
@@ -100,8 +101,8 @@ export const OnboardingPage: React.FC = () => {
       <div className="max-w-2xl mx-auto w-full space-y-8">
         {/* Header Branding */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-primary text-primary-foreground font-bold text-base mb-2 shadow-xs">
-            TP
+          <div className="mb-2 inline-flex">
+            <LogoMark className="h-10 w-9" />
           </div>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             Welcome to TenderPulse AI, {user?.name?.split(' ')[0] || 'Partner'}
@@ -148,7 +149,7 @@ export const OnboardingPage: React.FC = () => {
         </div>
 
         {/* Step Cards */}
-        <Card className="border-border shadow-xl bg-card">
+        <Card className="border-border bg-card">
           {/* STEP 1: WORKSPACE & COMPANY VERIFICATION */}
           {step === 1 && (
             <>
@@ -367,7 +368,7 @@ export const OnboardingPage: React.FC = () => {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-5">
-                <div className="p-4 rounded-xl bg-primary/10 border border-primary/30 text-primary space-y-2 text-xs">
+                <div className="p-4 rounded-lg bg-primary/10 border border-primary/30 text-primary space-y-2 text-xs">
                   <div className="flex items-center gap-2 font-semibold">
                     <CheckCircle2 className="h-4 w-4 shrink-0" />
                     <span>Workspace &amp; company dossier initialized</span>
@@ -420,7 +421,7 @@ export const OnboardingPage: React.FC = () => {
                   <Button
                     onClick={handleComplete}
                     disabled={isFinishing}
-                    className="text-xs gap-1.5 font-semibold shadow-xs"
+                    className="text-xs gap-1.5 font-semibold"
                   >
                     <span>{isFinishing ? 'Opening…' : 'Go to bids'}</span>
                     <ArrowRight className="h-3.5 w-3.5" />

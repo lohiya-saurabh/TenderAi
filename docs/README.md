@@ -45,6 +45,7 @@ Some ADRs cite documents that have since been merged into the guides:
 - [DOCUMENT_AGNOSTIC_GENERALIZATION_AUDIT.md](audits/DOCUMENT_AGNOSTIC_GENERALIZATION_AUDIT.md) — the move to LLM-only, document-agnostic extraction
 - [UI_AUDIT_2026-10-31.md](audits/UI_AUDIT_2026-10-31.md) — type scale, copy, and controls that faked success or showed invented values
 - [CORRIGENDUM_DIFF_2026-12-03.md](audits/CORRIGENDUM_DIFF_2026-12-03.md) — the regex corrigendum engine replaced by an LLM-only diff wired to the API and bid page
+- [REDESIGN_2026-12-04.md](audits/REDESIGN_2026-12-04.md) — the Ledger & Marker redesign of the landing page and workspace, and the accessibility fixes found on the way
 - [AI_PIPELINE_AUDIT_2026-10-31.md](audits/AI_PIPELINE_AUDIT_2026-10-31.md) — the pipeline checked against Invariant 5, the fixes and the benchmark
 
 ## Keeping docs current

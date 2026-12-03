@@ -68,7 +68,7 @@ export const CreateBidPage: React.FC = () => {
       {/* 3. Executive Form Card */}
       <form
         onSubmit={handleSubmit}
-        className="bg-card border border-border rounded-xl p-6 sm:p-8 shadow-sm flex flex-col gap-6"
+        className="bg-card border border-border rounded-lg p-6 sm:p-8 flex flex-col gap-6"
       >
         {/* Company Entity Scoping */}
         <div className="flex flex-col gap-1.5">
@@ -191,13 +191,7 @@ export const CreateBidPage: React.FC = () => {
               Cancel
             </Button>
           </Link>
-          <Button
-            variant="primary"
-            type="submit"
-            size="md"
-            isLoading={isSubmitting}
-            className="shadow-sm"
-          >
+          <Button variant="primary" type="submit" size="md" isLoading={isSubmitting}>
             Create bid
           </Button>
         </div>

@@ -214,7 +214,7 @@ export const ChatCopilotDrawer: React.FC<ChatCopilotDrawerProps> = ({
         className="fixed inset-y-0 right-0 !mt-0 m-0 z-40 w-full sm:w-[540px] bg-card border-l border-border shadow-2xl flex flex-col animate-in slide-in-from-right duration-200"
       >
         {/* Drawer Header */}
-        <div className="px-4 py-3 border-b border-border bg-card flex items-center justify-between shrink-0 z-10 shadow-xs">
+        <div className="px-4 py-3 border-b border-border bg-card flex items-center justify-between shrink-0 z-10">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-success/10 text-success dark:text-success flex items-center justify-center border border-success/20">
               <Sparkles className="w-4 h-4" />
@@ -284,7 +284,7 @@ export const ChatCopilotDrawer: React.FC<ChatCopilotDrawerProps> = ({
                 )}
 
                 <div
-                  className={`max-w-[85%] rounded-xl px-3.5 py-2.5 text-xs shadow-xs ${
+                  className={`max-w-[85%] rounded-lg px-3.5 py-2.5 text-xs ${
                     isUser
                       ? 'bg-primary text-primary-foreground font-normal rounded-tr-xs'
                       : 'bg-muted/50 border border-border/80 text-foreground rounded-tl-xs'
@@ -318,7 +318,7 @@ export const ChatCopilotDrawer: React.FC<ChatCopilotDrawerProps> = ({
                                 key={c.citationId || cIdx}
                                 type="button"
                                 onClick={() => handleCitationSelect(c)}
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-background hover:bg-muted/70 border border-border/80 text-2xs text-foreground transition-all cursor-pointer shadow-2xs group hover:border-success/50 hover:shadow-xs active:scale-[0.98]"
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-background hover:bg-muted/70 border border-border/80 text-2xs text-foreground transition-all cursor-pointer shadow-2xs group hover:border-success/50 active:scale-[0.98]"
                               >
                                 <span className="font-semibold text-success dark:text-success tabular-nums">[{cIdx + 1}]</span>
                                 <span className="max-w-[160px] sm:max-w-[190px] truncate font-medium">{c.documentName}</span>
@@ -347,7 +347,7 @@ export const ChatCopilotDrawer: React.FC<ChatCopilotDrawerProps> = ({
               <div className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
                 <Bot className="w-3.5 h-3.5" />
               </div>
-              <div className="rounded-xl px-3.5 py-2.5 text-xs bg-muted/50 border border-border/80 text-foreground rounded-tl-xs flex items-center gap-2">
+              <div className="rounded-lg px-3.5 py-2.5 text-xs bg-muted/50 border border-border/80 text-foreground rounded-tl-xs flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
                 <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse delay-150" />
                 <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse delay-300" />
@@ -378,7 +378,7 @@ export const ChatCopilotDrawer: React.FC<ChatCopilotDrawerProps> = ({
                   key={pIdx}
                   type="button"
                   onClick={() => handleSendMessage(prompt)}
-                  className="group flex items-center justify-between gap-2 text-left text-2xs px-3 py-2 rounded-lg bg-card hover:bg-muted/70 hover:border-success/40 border border-border/80 text-foreground transition-all cursor-pointer shadow-2xs hover:shadow-xs"
+                  className="group flex items-center justify-between gap-2 text-left text-2xs px-3 py-2 rounded-lg bg-card hover:bg-muted/70 hover:border-success/40 border border-border/80 text-foreground transition-all cursor-pointer shadow-2xs"
                   title={prompt}
                 >
                   <span className="truncate group-hover:text-success dark:group-hover:text-success transition-colors font-medium">{prompt}</span>
@@ -411,7 +411,7 @@ export const ChatCopilotDrawer: React.FC<ChatCopilotDrawerProps> = ({
             <button
               type="submit"
               disabled={!inputValue.trim() || isLoading}
-              className="px-3.5 rounded-md bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center shrink-0 cursor-pointer shadow-xs active:scale-[0.98]"
+              className="px-3.5 rounded-md bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center shrink-0 cursor-pointer active:scale-[0.98]"
               title="Send message"
             >
               <Send className="w-4 h-4" />

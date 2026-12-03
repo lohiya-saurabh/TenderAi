@@ -74,6 +74,16 @@ Rules (after Emil Kowalski's guidance on interface animation):
 
 - Everything is static under `prefers-reduced-motion: reduce` (final state, no transitions).
 
+## Workspace
+
+- **Shell:** the header is a `dark` scope, 56 px; the current page is marked by a primary bar under its label.
+- **Surfaces:** cards are `bg-card`, a hairline `border`, `rounded-lg`; no shadow. Shadows are for floating layers only.
+- **Controls:** buttons and inputs have no shadow and a 2 px focus ring; outline buttons sit on `card`. Tabs are an underline (`ui/tabs`).
+- **Tables:** muted header band, `text-xs` heads, row hover `muted/40`, inside `overflow-x-auto`.
+- **Figures:** KPI numbers in ink with `tabular-nums`; status colour only on the caption that names it.
+- **Lists of actions or dates:** rows with a 2 px left rule for urgency (`destructive`, `warning`, else `border`), not cards inside cards.
+- **Auth pages** (`AuthLayout`): the form on paper beside a dark panel with the example tender page.
+
 ## Landing page
 
 `pages/LandingPage.tsx`, built from `components/landing/` and `components/layout/Public*.tsx`. Sections follow the hero in order, each headed by a section mark in the left gutter and a serif headline:

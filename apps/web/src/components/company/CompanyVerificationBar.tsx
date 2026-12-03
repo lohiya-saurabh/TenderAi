@@ -365,7 +365,7 @@ export const CompanyVerificationBar: React.FC<CompanyVerificationBarProps> = ({
 
   return (
     <>
-      <div className="border border-border rounded-xl p-5 sm:p-6 bg-card shadow-xs flex flex-col gap-4 transition-colors">
+      <div className="border border-border rounded-lg p-5 sm:p-6 bg-card flex flex-col gap-4 transition-colors">
         <div className="flex justify-between items-center flex-wrap gap-2">
           <div className="flex items-center gap-2">
             <ShieldCheck size={18} className="text-foreground" />
