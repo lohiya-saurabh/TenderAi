@@ -69,7 +69,8 @@ Rules (after Emil Kowalski's guidance on interface animation):
 | Outcome arrows slide in after their row                                                | `tp-nudge`                        |
 | Product frames straighten up while scrolled into view (scroll-driven, where supported) | `tp-frame`                        |
 | Tour: indicator slides to the active tab; new screen settles in                        | `FeatureShowcase`, `tp-swap`      |
-| Desktop tour pins while scrolling; a rail fills, screenshots crossfade per feature     | `ScrollShowcase`                  |
+| Desktop tour pins while scrolling; a rail fills, scenes crossfade per feature          | `ScrollShowcase`                  |
+| Workspace scenes play their workflow step by step, hold, then loop                     | `landing/scenes`                  |
 | Closing card: checks land, the signature draws itself                                  | `tp-sign`                         |
 | Buttons scale to 0.97 on press; arrows lean forward on hover                           | `PRESS`, `ARROW` in `LandingPage` |
 
@@ -89,21 +90,30 @@ Rules (after Emil Kowalski's guidance on interface animation):
 
 `pages/LandingPage.tsx`, built from `components/landing/` and `components/layout/Public*.tsx`. Sections follow the hero in order, each headed by a section mark in the left gutter and a serif headline. From `lg` up every section is one screen high (`min-h-[100svh]`, content centred) and its content fits 1280×800 and larger; windows under 860 px tall get tighter padding (the `lg-short` screen in `tailwind.config.js`). The page root clips with `overflow-x-clip`, not `hidden`, so sticky elements keep working.
 
-| Section           | Anchor      | Content                                                                                                                                                                                       |
-| ----------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hero              |             | Headline with the marker sweep, example tender page with citation pins (`HeroTenderPage`)                                                                                                     |
-| § 01 The problem  |             | Problem → outcome rows, each with a pin                                                                                                                                                       |
-| § 02 Product      | `#product`  | Seven features, each a real app screenshot labelled "Example data": `ScrollShowcase` on desktop (pinned, one stretch of scroll per feature, click to jump), `FeatureShowcase` tabs below `lg` |
-| § 03 Demo         | `#demo`     | `ProductVideo`: 16:9 frame; "Video coming soon" until `VIDEO.src` is set                                                                                                                      |
-| § 04 How it works | `#workflow` | Four numbered steps                                                                                                                                                                           |
-| § 05 Trust        | `#trust`    | The one dark band (a `dark` scope), with the safeguards                                                                                                                                       |
-| § 06 Pricing      | `#pricing`  | `PlanCards compact` (no capability list; the full one is on `/pricing`)                                                                                                                       |
-| § 07 Questions    | `#faq`      | Sticky heading beside numbered questions (`<details>`)                                                                                                                                        |
-| Closing           |             | `SignOffCard`: the call to action set as the bid file's final sign-off page                                                                                                                   |
-| Footer            |             | Link columns, back to top, oversized wordmark cut by the page edge                                                                                                                            |
+| Section           | Anchor      | Content                                                                                                                                                                                             |
+| ----------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hero              |             | Headline with the marker sweep, example tender page with citation pins (`HeroTenderPage`)                                                                                                           |
+| § 01 The problem  |             | Problem → outcome rows, each with a pin                                                                                                                                                             |
+| § 02 Product      | `#product`  | Seven features, each an animated workspace scene labelled "Example data": `ScrollShowcase` on desktop (pinned, one stretch of scroll per feature, click to jump), `FeatureShowcase` tabs below `lg` |
+| § 03 Demo         | `#demo`     | `ProductVideo`: 16:9 frame; "Video coming soon" until `VIDEO.src` is set                                                                                                                            |
+| § 04 How it works | `#workflow` | Four numbered steps                                                                                                                                                                                 |
+| § 05 Trust        | `#trust`    | The one dark band (a `dark` scope), with the safeguards                                                                                                                                             |
+| § 06 Pricing      | `#pricing`  | `PlanCards compact` (no capability list; the full one is on `/pricing`)                                                                                                                             |
+| § 07 Questions    | `#faq`      | Sticky heading beside numbered questions (`<details>`)                                                                                                                                              |
+| Closing           |             | `SignOffCard`: the call to action set as the bid file's final sign-off page                                                                                                                         |
+| Footer            |             | Link columns, back to top, oversized wordmark cut by the page edge                                                                                                                                  |
 
 **Plans** (`billing/PlanCards`, on the landing page and `/pricing`) are one ruled sheet with a column per plan: hairlines are a 1 px gap over the `border` colour, so every cell stays opaque (the Growth tint sits under its content). Name and chip, a serif price, then the limits as dotted-leader rows; `compact` drops the capability list. The monthly/annual switch is a two-button group with `aria-pressed`. `/pricing` uses the same section mark and serif headline as the landing page and a comparison table with the Growth column tinted.
 
-**Screenshots** live in `apps/web/public/landing/<feature>-<light|dark>.webp` (1440 px wide) and swap with the theme. They are captured from a demo workspace with the golden extraction fixture by `scripts/capture-landing-screens.mjs`; the corrigendum and copilot answers are example responses rendered by the real components. Recapture after a visible change to those screens (last recaptured after the workspace restyle, 2026-12-04).
+**Workspace scenes** (`components/landing/scenes/`) are small coded copies of workspace screens that each play one workflow, in Northstar's manner but in our tokens:
+
+- **Frame:** `Scene` draws the dark app header, a breadcrumb and a numbered step bar that fills as the scene advances. It renders the scene's `render(step)` on a fixed 800×500 stage scaled to the frame, so it looks the same at every width.
+- **Timing:** each `SceneDef` has its own steps and durations. The last duration is the hold before the scene loops.
+- **When it plays:** a scene runs only while it is the active feature, on screen and in a visible tab. It restarts when it becomes active again. Under reduced motion it shows its final step.
+- **Motion:** transform and opacity transitions (`show`, `lag` in `kit.tsx`), plus the marker sweep under quotes (the signature stroke, an inline background).
+- **Content:** example values come from the golden extraction fixture (`NIT_NH48_Package3.pdf`, the EMD conflict). Scenes show only shipped features.
+- **Adding one:** add a `SceneDef` file, register it in `scenes/index.ts` under the feature id, and the tests check it has a duration per step and an "Example:" label.
+
+The video poster (`apps/web/public/landing/review-<light|dark>.webp`) is the one remaining screenshot, captured by `scripts/capture-landing-screens.mjs`.
 
 **Video:** set `VIDEO.src` (self-hosted MP4/WebM) and `VIDEO.captions` (WebVTT) in `LandingPage.tsx`. The poster becomes a play button; the video starts only on click, with controls and captions.

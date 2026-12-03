@@ -294,7 +294,7 @@ export const LandingPage: React.FC = () => (
             <SectionHead
               mark="02 Product"
               title="The whole tender, read and checked in one place."
-              lead="Real screens from the workspace, shown with an example tender."
+              lead="Each workflow played out in the workspace, with an example tender."
             />
             <div className="tp-reveal" style={vars({ '--i': 4 })}>
               <FeatureShowcase />

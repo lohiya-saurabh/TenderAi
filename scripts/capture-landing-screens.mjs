@@ -1,4 +1,5 @@
-// Captures the landing page product screenshots (apps/web/public/landing) from a demo workspace.
+// Captures the landing video poster (apps/web/public/landing/review-<theme>.webp) from a demo
+// workspace. The product tour itself is coded scenes (components/landing/scenes).
 // Needs a demo API on :3004 (SEED_DEMO_DATA, ALLOW_MOCK_SERVICES, mock queue and storage,
 // INTERNAL_SERVICE_KEY=demo-local-internal-key) and web on :5177 proxying to it; see docs/DESIGN.md.
 // Usage: node scripts/capture-landing-screens.mjs <outDir>  (THEMES=light|dark, default both)
@@ -89,7 +90,7 @@ async function upload(bidId, fileName, documentType) {
   return up.documentId;
 }
 
-// Seed: a tender with the golden extraction (clauses, conflicts, page text) and a corrigendum.
+// Seed: a tender with the golden extraction (clauses, conflicts, page text).
 const bid = await j(
   await fetch(`${API}/bids`, {
     method: 'POST',
@@ -125,91 +126,6 @@ const done = await j(
   }),
 );
 if (done.status !== 'COMPLETED') throw new Error(JSON.stringify(done));
-const corrId = await upload(bidId, 'Corrigendum_1.pdf', 'CORRIGENDUM');
-const { clauses } = await j(await fetch(`${API}/bids/${bidId}/clauses`, { headers: H }));
-const byTitle = (t) => clauses.find((c) => c.title === t);
-const emd = byTitle('Earnest Money Deposit');
-const validity = byTitle('Bid validity');
-const ref = (c) => ({
-  clauseId: c.id,
-  title: c.title,
-  clauseRef: c.clauseRef,
-  page: c.pages.primary,
-});
-
-// Example corrigendum result (the AI comparison needs the worker; the card is the real component).
-const amendments = {
-  bidId,
-  corrigenda: [
-    {
-      documentId: corrId,
-      documentName: 'Corrigendum_1.pdf',
-      uploadedAt: new Date().toISOString(),
-      hasPageText: true,
-      analyzedAt: new Date().toISOString(),
-    },
-  ],
-  changes: [
-    {
-      id: 'cc1',
-      documentId: corrId,
-      documentName: 'Corrigendum_1.pdf',
-      changeType: 'DEADLINE',
-      page: 1,
-      quote: 'The last date for online submission of bids is extended to 03.02.2027, 15:00 hrs.',
-      summary: 'Bid due date moves from 20 Jan 2027 to 3 Feb 2027, 15:00.',
-      target: null,
-    },
-    {
-      id: 'cc2',
-      documentId: corrId,
-      documentName: 'Corrigendum_1.pdf',
-      changeType: 'MODIFIED',
-      page: 1,
-      quote: 'Bid validity shall be 180 days from the last date of submission.',
-      summary: 'Bid validity increases from 120 to 180 days.',
-      target: validity ? ref(validity) : null,
-    },
-    {
-      id: 'cc3',
-      documentId: corrId,
-      documentName: 'Corrigendum_1.pdf',
-      changeType: 'ADDED',
-      page: 2,
-      quote: 'Bidders shall submit a site visit certificate signed by the Engineer-in-Charge.',
-      summary: 'New requirement: a site visit certificate.',
-      target: null,
-    },
-  ],
-  decisionEvaluatedAt: new Date(Date.now() - 86_400_000).toISOString(),
-  reEvaluationRequired: true,
-};
-const chatReply = {
-  conversationId: 'conv_example',
-  message: {
-    id: 'msg_example',
-    conversationId: 'conv_example',
-    organizationId: org,
-    role: 'assistant',
-    createdAt: new Date().toISOString(),
-    content:
-      'The EMD is stated in the tender as a bank guarantee, valid beyond the bid validity period. The amount and validity are on the pages cited below.',
-    citations: emd
-      ? [
-          {
-            citationId: 'c1',
-            sourceType: 'TENDER_DOCUMENT',
-            documentId: docId,
-            documentName: 'NIT_NH48_Package3.pdf',
-            pageNumber: emd.pages.primary,
-            clauseReference: emd.clauseRef,
-            verbatimQuote: emd.quote,
-          },
-        ]
-      : [],
-  },
-};
-
 const shots = [];
 const b = await chromium.launch();
 for (const theme of (process.env.THEMES ?? 'light,dark').split(',')) {
@@ -221,8 +137,6 @@ for (const theme of (process.env.THEMES ?? 'light,dark').split(',')) {
   });
   await ctx.addInitScript((t) => localStorage.setItem('tenderpulse_theme', t), theme);
   const p = await ctx.newPage();
-  await p.route('**/api/v1/bids/*/amendments', (r) => r.fulfill({ json: amendments }));
-  await p.route('**/api/v1/chat/messages', (r) => r.fulfill({ json: chatReply }));
   const signIn = async () => {
     await p.goto(`${WEB}/login`);
     await p.getByLabel('Email address').fill(EMAIL);
@@ -251,31 +165,8 @@ for (const theme of (process.env.THEMES ?? 'light,dark').split(',')) {
     }
   };
 
-  await go(`${WEB}/bids/${bidId}/clauses?clause=${emd.id}`, 1500);
-  await snap('extract');
   await go(`${WEB}/bids/${bidId}/clauses`, 1500);
   await snap('review');
-  await go(`${WEB}/bids/${bidId}/conflicts`, 1500);
-  await snap('conflicts');
-  await go(`${WEB}/bids/bid-nhai-44-001`, 2000);
-  await snap('decision', p.locator('#eligibility-verdict'));
-  await go(`${WEB}/bids/${bidId}`, 2000);
-  await snap('corrigendum', p.getByTestId('corrigendum-changes'));
-  await go(`${WEB}/company-profile`, 2000);
-  await snap('evidence');
-  await go(`${WEB}/bids/${bidId}`, 1500);
-  try {
-    await p.getByRole('button', { name: /ask copilot/i }).click({ timeout: 8000 });
-  } catch {
-    console.log('no copilot button');
-  }
-  await p.waitForTimeout(800);
-  const box = p.locator('textarea').last();
-  if (await box.count())
-    await box.fill('What EMD does this tender ask for, and where is it stated?');
-  if (await box.count()) await box.press('Enter');
-  await p.waitForTimeout(1500);
-  await snap('chat');
   await ctx.close();
 }
 await b.close();

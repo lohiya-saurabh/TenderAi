@@ -2,11 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Badge } from '@/components/common/Badge.js';
 import { FEATURES } from '@/components/landing/FeatureShowcase.js';
 import { useReveal } from '@/hooks/useReveal.js';
+import { SCENES, Scene } from '@/components/landing/scenes/index.js';
 
 /**
  * Desktop product tour driven by scrolling: the section pins to the viewport while the page
- * scrolls through it, and each stretch of scroll shows the next feature, its screenshot
- * crossfading on the right. Clicking a feature scrolls to its stretch. Phones use the tabbed
+ * scrolls through it, and each stretch of scroll shows the next feature, its animated workspace
+ * scene crossfading in on the right. Clicking a feature scrolls to its stretch. Phones use the tabbed
  * `FeatureShowcase` instead.
  */
 const N = FEATURES.length;
@@ -121,31 +122,17 @@ export const ScrollShowcase: React.FC<{ head: React.ReactNode }> = ({ head }) =>
                 </span>
                 <Badge variant="neutral">Example data</Badge>
               </div>
-              <div className="relative aspect-[16/10] bg-muted/40">
+              <div className="relative aspect-[16/10] bg-background">
                 {FEATURES.map((f, i) => {
                   const on = i === active;
-                  const cls = `absolute inset-0 h-full w-full object-contain object-top transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none ${on ? 'scale-100 opacity-100' : 'scale-[0.985] opacity-0'}`;
                   return (
-                    <React.Fragment key={f.id}>
-                      <img
-                        src={`/landing/${f.id}-light.webp`}
-                        alt={on ? f.alt : ''}
-                        aria-hidden={!on}
-                        width={1440}
-                        height={900}
-                        decoding="async"
-                        className={`${cls} dark:hidden`}
-                      />
-                      <img
-                        src={`/landing/${f.id}-dark.webp`}
-                        alt={on ? f.alt : ''}
-                        aria-hidden={!on}
-                        width={1440}
-                        height={900}
-                        decoding="async"
-                        className={`${cls} hidden dark:block`}
-                      />
-                    </React.Fragment>
+                    <div
+                      key={f.id}
+                      className={`absolute inset-0 transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none ${on ? 'scale-100 opacity-100' : 'pointer-events-none scale-[0.985] opacity-0'}`}
+                    >
+                      {/* Remounting on activation restarts the scene from its first step. */}
+                      <Scene key={on ? 'on' : 'off'} def={SCENES[f.id]!} active={on} />
+                    </div>
                   );
                 })}
               </div>
