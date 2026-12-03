@@ -1,0 +1,97 @@
+{
+  "fps": 30,
+  "transition": 15,
+  "frames": 2334,
+  "segments": [
+    {
+      "id": "title",
+      "vo": "A large works tender runs to hundreds of pages. Miss one clause, and the bid is out.",
+      "scene": false,
+      "start": 0,
+      "frames": 264,
+      "lead": 15,
+      "voiceFrames": 222
+    },
+    {
+      "id": "intro",
+      "vo": "TenderPulse reads every page of the tender, so your team doesn't miss a thing.",
+      "scene": false,
+      "start": 249,
+      "frames": 210,
+      "lead": 15,
+      "voiceFrames": 168
+    },
+    {
+      "id": "extract",
+      "vo": "Upload the tender, and each requirement is listed with its exact words and the page they are on.",
+      "scene": true,
+      "start": 444,
+      "frames": 246,
+      "lead": 15,
+      "voiceFrames": 204
+    },
+    {
+      "id": "review",
+      "vo": "Your team reviews clause by clause, and confirms each one after seeing the source.",
+      "scene": true,
+      "start": 675,
+      "frames": 224,
+      "lead": 15,
+      "voiceFrames": 182
+    },
+    {
+      "id": "conflicts",
+      "vo": "When two documents disagree, both quotes sit side by side, ready for a pre-bid query.",
+      "scene": true,
+      "start": 884,
+      "frames": 252,
+      "lead": 15,
+      "voiceFrames": 210
+    },
+    {
+      "id": "decision",
+      "vo": "The bid decision is worked out from the tender's thresholds and your company evidence. Your team confirms it.",
+      "scene": true,
+      "start": 1121,
+      "frames": 293,
+      "lead": 15,
+      "voiceFrames": 251
+    },
+    {
+      "id": "corrigendum",
+      "vo": "Upload a corrigendum, and see what changed, matched to the clause it alters.",
+      "scene": true,
+      "start": 1399,
+      "frames": 216,
+      "lead": 15,
+      "voiceFrames": 174
+    },
+    {
+      "id": "evidence",
+      "vo": "Certificates, financials and past projects are kept once, and reused for every tender.",
+      "scene": true,
+      "start": 1600,
+      "frames": 255,
+      "lead": 15,
+      "voiceFrames": 213
+    },
+    {
+      "id": "chat",
+      "vo": "Have a question? Ask the tender. Every answer links to the page it comes from.",
+      "scene": true,
+      "start": 1840,
+      "frames": 269,
+      "lead": 15,
+      "voiceFrames": 227
+    },
+    {
+      "id": "end",
+      "vo": "TenderPulse. Bid with every clause in view. Start free today.",
+      "scene": false,
+      "start": 2094,
+      "frames": 240,
+      "lead": 15,
+      "voiceFrames": 198
+    }
+  ]
+}
