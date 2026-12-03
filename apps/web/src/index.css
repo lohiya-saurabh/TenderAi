@@ -67,7 +67,7 @@
     --accent: 160 22% 16%;
     --accent-foreground: 158 48% 72%;
 
-    --destructive: 0 72% 62%;
+    --destructive: 0 80% 68%;
     --destructive-foreground: 165 20% 6%;
     --success: 152 52% 50%;
     --success-foreground: 165 20% 6%;
@@ -249,5 +249,27 @@ nav::-webkit-scrollbar,
   .tp-pin,
   .tp-rise {
     animation: none;
+  }
+}
+
+/* Landing page scroll reveal (useReveal sets data-shown once). */
+.tp-reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 300ms var(--ease-out),
+    transform 300ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 60ms);
+}
+[data-shown].tp-reveal,
+[data-shown] .tp-reveal {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tp-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }

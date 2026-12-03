@@ -58,3 +58,24 @@ Rules (after Emil Kowalski's guidance on interface animation):
 - Landing page only: section content reveals once on scroll with a short stagger, and the hero highlights its clauses in sequence.
 - No animation on actions people repeat (reviewing clauses, keyboard steps, filters). Hover feedback is colour only.
 - Everything is static under `prefers-reduced-motion: reduce`.
+
+## Landing page
+
+`pages/LandingPage.tsx`, built from `components/landing/` and `components/layout/Public*.tsx`. Sections follow the hero in order, each headed by a section mark in the left gutter and a serif headline:
+
+| Section           | Anchor      | Content                                                                                   |
+| ----------------- | ----------- | ----------------------------------------------------------------------------------------- |
+| Hero              |             | Headline with the marker sweep, example tender page with citation pins (`HeroTenderPage`) |
+| § 01 The problem  |             | Problem → outcome rows, each with a pin                                                   |
+| § 02 Product      | `#product`  | `FeatureShowcase`: seven tabs, each a real app screenshot labelled "Example data"         |
+| § 03 Demo         | `#demo`     | `ProductVideo`: 16:9 frame; "Video coming soon" until `VIDEO.src` is set                  |
+| § 04 How it works | `#workflow` | Four numbered steps                                                                       |
+| § 05 Trust        | `#trust`    | The one dark band (a `dark` scope), with the safeguards                                   |
+| § 06 Pricing      | `#pricing`  | `PlanCards`                                                                               |
+| § 07 Questions    |             | FAQ as `<details>`                                                                        |
+
+**Screenshots** live in `apps/web/public/landing/<feature>-<light|dark>.webp` (1440 px wide) and swap with the theme. They are captured from a demo workspace with the golden extraction fixture by `scripts/capture-landing-screens.mjs`; the corrigendum and copilot answers are example responses rendered by the real components. Recapture after a visible change to those screens.
+
+**Video:** set `VIDEO.src` (self-hosted MP4/WebM) and `VIDEO.captions` (WebVTT) in `LandingPage.tsx`. The poster becomes a play button; the video starts only on click, with controls and captions.
+
+**Reveal:** `useReveal` (IntersectionObserver) sets `data-shown` once per section; children with `.tp-reveal` and a `--i` index fade up in a 60 ms stagger (300 ms, ease-out). Landing page only, and static under reduced motion.

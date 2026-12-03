@@ -2,26 +2,27 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Logo } from '@/components/layout/Logo.js';
 
-const linkClass = 'transition-colors hover:text-foreground';
+const linkClass =
+  'rounded-sm transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 export const PublicFooter: React.FC = () => (
-  <footer className="w-full border-t border-border bg-card text-muted-foreground">
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
-        <div className="space-y-3">
+  <footer className="w-full border-t border-border text-muted-foreground">
+    <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+      <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12">
+        <div className="space-y-4 sm:col-span-2 lg:col-span-6">
           <Logo />
-          <p className="text-sm leading-relaxed">
+          <p className="m-0 max-w-sm text-sm leading-relaxed">
             Bid assurance for large works tenders: every requirement, its source page and the proof
             behind it, checked before you submit.
           </p>
         </div>
 
-        <nav className="space-y-3" aria-label="Product">
-          <h4 className="text-xs font-semibold text-foreground">Product</h4>
-          <ul className="space-y-2 text-sm">
+        <nav className="space-y-3 lg:col-span-3" aria-label="Product">
+          <h2 className="m-0 text-xs font-semibold text-foreground">Product</h2>
+          <ul className="m-0 list-none space-y-2 p-0 text-sm">
             <li>
-              <a href="/#features" className={linkClass}>
-                Why bids are rejected
+              <a href="/#product" className={linkClass}>
+                Product tour
               </a>
             </li>
             <li>
@@ -30,16 +31,16 @@ export const PublicFooter: React.FC = () => (
               </a>
             </li>
             <li>
-              <a href="/#security" className={linkClass}>
-                Trust and security
+              <a href="/#trust" className={linkClass}>
+                Trust
               </a>
             </li>
           </ul>
         </nav>
 
-        <nav className="space-y-3" aria-label="Account">
-          <h4 className="text-xs font-semibold text-foreground">Account</h4>
-          <ul className="space-y-2 text-sm">
+        <nav className="space-y-3 lg:col-span-3" aria-label="Account">
+          <h2 className="m-0 text-xs font-semibold text-foreground">Account</h2>
+          <ul className="m-0 list-none space-y-2 p-0 text-sm">
             <li>
               <Link to="/pricing" className={linkClass}>
                 Pricing
@@ -59,7 +60,7 @@ export const PublicFooter: React.FC = () => (
         </nav>
       </div>
 
-      <p className="mt-10 border-t border-border pt-6 text-xs">
+      <p className="m-0 mt-12 border-t border-border pt-6 text-xs">
         &copy; {new Date().getFullYear()} TenderPulse AI
       </p>
     </div>

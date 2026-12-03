@@ -20,9 +20,9 @@ describe('Public Landing & Pricing Pages Link Verification', () => {
 
     // 1. Navigation header links
     expect(html).toContain('href="/"');
-    expect(html).toContain('href="/#features"');
+    expect(html).toContain('href="/#product"');
     expect(html).toContain('href="/#workflow"');
-    expect(html).toContain('href="/#security"');
+    expect(html).toContain('href="/#trust"');
     expect(html).toContain('href="/pricing"');
     expect(html).toContain('href="/login"');
     expect(html).toContain('href="/signup"');
@@ -39,12 +39,13 @@ describe('Public Landing & Pricing Pages Link Verification', () => {
     expect(html).toContain('href="/signup?plan=ENTERPRISE"');
 
     // 4. Section anchors exist on page
-    expect(html).toContain('id="features"');
+    expect(html).toContain('id="product"');
     expect(html).toContain('id="workflow"');
-    expect(html).toContain('id="security"');
+    expect(html).toContain('id="trust"');
+    expect(html).toContain('id="demo"');
 
     // 5. Footer links
-    expect(html).toContain('href="/#features"');
+    expect(html).toContain('href="/#product"');
     expect(html).toContain('href="/#workflow"');
     expect(html).toContain('href="/pricing"');
     expect(html).toContain('href="/signup"');
@@ -62,9 +63,9 @@ describe('Public Landing & Pricing Pages Link Verification', () => {
 
     // 1. Header brand & navigation
     expect(html).toContain('href="/"');
-    expect(html).toContain('href="/#features"');
+    expect(html).toContain('href="/#product"');
     expect(html).toContain('href="/#workflow"');
-    expect(html).toContain('href="/#security"');
+    expect(html).toContain('href="/#trust"');
     expect(html).toContain('href="/pricing"');
 
     // 2. Tier Selection Links to Signup with specific tier parameters
@@ -89,9 +90,9 @@ describe('Public Landing & Pricing Pages Link Verification', () => {
     );
 
     expect(html).toContain('href="/"');
-    expect(html).toContain('href="/#features"');
+    expect(html).toContain('href="/#product"');
     expect(html).toContain('href="/#workflow"');
-    expect(html).toContain('href="/#security"');
+    expect(html).toContain('href="/#trust"');
     expect(html).toContain('href="/pricing"');
     expect(html).toContain('href="/login"');
     expect(html).toContain('href="/signup"');
@@ -106,7 +107,7 @@ describe('Public Landing & Pricing Pages Link Verification', () => {
       ),
     );
 
-    expect(html).toContain('href="/#features"');
+    expect(html).toContain('href="/#product"');
     expect(html).toContain('href="/#workflow"');
     expect(html).toContain('href="/pricing"');
     expect(html).toContain('href="/signup"');

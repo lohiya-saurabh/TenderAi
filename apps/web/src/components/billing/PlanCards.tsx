@@ -216,7 +216,7 @@ export const PlanCards: React.FC<PlanCardsProps> = ({
             >
               {isHighlighted && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
-                  <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-primary text-primary-foreground text-2xs font-bold shadow-sm">
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap px-3 py-0.5 rounded-full bg-primary text-primary-foreground text-2xs font-bold shadow-sm">
                     <Sparkles className="h-3 w-3" />
                     <span>Most popular</span>
                   </span>
@@ -225,7 +225,7 @@ export const PlanCards: React.FC<PlanCardsProps> = ({
 
               {isBusiness && !isHighlighted && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-muted border border-border text-foreground text-2xs font-semibold">
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap px-2.5 py-0.5 rounded-full bg-muted border border-border text-foreground text-2xs font-semibold">
                     High volume
                   </span>
                 </div>
