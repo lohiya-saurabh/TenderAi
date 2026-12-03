@@ -1,97 +1,218 @@
 {
   "fps": 30,
-  "transition": 15,
-  "frames": 2334,
+  "transition": 10,
+  "playback": 1.6,
+  "frames": 1132,
   "segments": [
     {
-      "id": "title",
-      "vo": "A large works tender runs to hundreds of pages. Miss one clause, and the bid is out.",
+      "id": "hook",
       "scene": false,
       "start": 0,
-      "frames": 264,
-      "lead": 15,
-      "voiceFrames": 222
+      "frames": 140,
+      "lead": 6,
+      "lines": [
+        {
+          "text": "Hundreds of pages.",
+          "from": 6,
+          "to": 39,
+          "audio": "voice/hook-0.wav"
+        },
+        {
+          "text": "One missed clause.",
+          "from": 44,
+          "to": 74,
+          "audio": "voice/hook-1.wav"
+        },
+        {
+          "text": "And your bid is out.",
+          "from": 79,
+          "to": 108,
+          "audio": "voice/hook-2.wav"
+        }
+      ]
     },
     {
       "id": "intro",
-      "vo": "TenderPulse reads every page of the tender, so your team doesn't miss a thing.",
       "scene": false,
-      "start": 249,
-      "frames": 210,
-      "lead": 15,
-      "voiceFrames": 168
+      "start": 130,
+      "frames": 146,
+      "lead": 6,
+      "lines": [
+        {
+          "text": "Meet TenderPulse.",
+          "from": 6,
+          "to": 37,
+          "audio": "voice/intro-0.wav"
+        },
+        {
+          "text": "Catch every disqualifying clause, before you submit.",
+          "from": 42,
+          "to": 134,
+          "audio": "voice/intro-1.wav"
+        }
+      ]
     },
     {
       "id": "extract",
-      "vo": "Upload the tender, and each requirement is listed with its exact words and the page they are on.",
       "scene": true,
-      "start": 444,
-      "frames": 246,
-      "lead": 15,
-      "voiceFrames": 204
+      "start": 266,
+      "frames": 133,
+      "lead": 6,
+      "lines": [
+        {
+          "text": "It reads every page, and quotes every requirement with its page.",
+          "from": 6,
+          "to": 121,
+          "audio": "voice/extract-0.wav"
+        }
+      ]
     },
     {
       "id": "review",
-      "vo": "Your team reviews clause by clause, and confirms each one after seeing the source.",
       "scene": true,
-      "start": 675,
-      "frames": 224,
-      "lead": 15,
-      "voiceFrames": 182
+      "start": 389,
+      "frames": 124,
+      "lead": 6,
+      "lines": [
+        {
+          "text": "Check each clause against the source, then confirm it in one click.",
+          "from": 6,
+          "to": 112,
+          "audio": "voice/review-0.wav"
+        }
+      ]
     },
     {
       "id": "conflicts",
-      "vo": "When two documents disagree, both quotes sit side by side, ready for a pre-bid query.",
       "scene": true,
-      "start": 884,
-      "frames": 252,
-      "lead": 15,
-      "voiceFrames": 210
+      "start": 503,
+      "frames": 124,
+      "lead": 6,
+      "lines": [
+        {
+          "text": "Two documents disagree?",
+          "from": 6,
+          "to": 43,
+          "audio": "voice/conflicts-0.wav"
+        },
+        {
+          "text": "See both quotes, side by side.",
+          "from": 48,
+          "to": 112,
+          "audio": "voice/conflicts-1.wav"
+        }
+      ]
     },
     {
       "id": "decision",
-      "vo": "The bid decision is worked out from the tender's thresholds and your company evidence. Your team confirms it.",
       "scene": true,
-      "start": 1121,
-      "frames": 293,
-      "lead": 15,
-      "voiceFrames": 251
+      "start": 617,
+      "frames": 109,
+      "lead": 6,
+      "lines": [
+        {
+          "text": "Get a bid decision you can trace.",
+          "from": 6,
+          "to": 57,
+          "audio": "voice/decision-0.wav"
+        },
+        {
+          "text": "Your team makes the call.",
+          "from": 62,
+          "to": 97,
+          "audio": "voice/decision-1.wav"
+        }
+      ]
     },
     {
       "id": "corrigendum",
-      "vo": "Upload a corrigendum, and see what changed, matched to the clause it alters.",
       "scene": true,
-      "start": 1399,
-      "frames": 216,
-      "lead": 15,
-      "voiceFrames": 174
+      "start": 716,
+      "frames": 92,
+      "lead": 6,
+      "lines": [
+        {
+          "text": "Corrigendum out?",
+          "from": 6,
+          "to": 32,
+          "audio": "voice/corrigendum-0.wav"
+        },
+        {
+          "text": "See exactly what changed.",
+          "from": 37,
+          "to": 80,
+          "audio": "voice/corrigendum-1.wav"
+        }
+      ]
     },
     {
       "id": "evidence",
-      "vo": "Certificates, financials and past projects are kept once, and reused for every tender.",
       "scene": true,
-      "start": 1600,
-      "frames": 255,
-      "lead": 15,
-      "voiceFrames": 213
+      "start": 798,
+      "frames": 118,
+      "lead": 6,
+      "lines": [
+        {
+          "text": "Company proof, stored once.",
+          "from": 6,
+          "to": 61,
+          "audio": "voice/evidence-0.wav"
+        },
+        {
+          "text": "Reused on every bid.",
+          "from": 66,
+          "to": 106,
+          "audio": "voice/evidence-1.wav"
+        }
+      ]
     },
     {
       "id": "chat",
-      "vo": "Have a question? Ask the tender. Every answer links to the page it comes from.",
       "scene": true,
-      "start": 1840,
-      "frames": 269,
-      "lead": 15,
-      "voiceFrames": 227
+      "start": 906,
+      "frames": 131,
+      "lead": 6,
+      "lines": [
+        {
+          "text": "Got a question?",
+          "from": 6,
+          "to": 31,
+          "audio": "voice/chat-0.wav"
+        },
+        {
+          "text": "Ask the tender.",
+          "from": 36,
+          "to": 65,
+          "audio": "voice/chat-1.wav"
+        },
+        {
+          "text": "Every answer cites its page.",
+          "from": 70,
+          "to": 119,
+          "audio": "voice/chat-2.wav"
+        }
+      ]
     },
     {
       "id": "end",
-      "vo": "TenderPulse. Bid with every clause in view. Start free today.",
       "scene": false,
-      "start": 2094,
-      "frames": 240,
-      "lead": 15,
-      "voiceFrames": 198
+      "start": 1027,
+      "frames": 105,
+      "lead": 6,
+      "lines": [
+        {
+          "text": "TenderPulse.",
+          "from": 6,
+          "to": 25,
+          "audio": "voice/end-0.wav"
+        },
+        {
+          "text": "Start free today.",
+          "from": 30,
+          "to": 60,
+          "audio": "voice/end-1.wav"
+        }
+      ]
     }
   ]
 }

@@ -1,3 +1,4 @@
-# Made by `npm run media` (narration and recorded scene clips).
+# Made by `npm run media` (narration, sound effects and recorded scene clips).
 public/voice/
+public/sfx/
 public/clips/

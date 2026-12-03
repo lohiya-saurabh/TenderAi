@@ -1,46 +1,19 @@
 {
-  "voice": "en-IN-NeerjaNeural",
-  "rate": "+0%",
+  "voice": "en-IN-NeerjaExpressiveNeural",
+  "rate": "+10%",
   "segments": [
-    {
-      "id": "title",
-      "vo": "A large works tender runs to hundreds of pages. Miss one clause, and the bid is out."
-    },
+    { "id": "hook", "vo": "Hundreds of pages. One missed clause. And your bid is out." },
     {
       "id": "intro",
-      "vo": "TenderPulse reads every page of the tender, so your team doesn't miss a thing."
+      "vo": "Meet TenderPulse. Catch every disqualifying clause, before you submit."
     },
-    {
-      "id": "extract",
-      "vo": "Upload the tender, and each requirement is listed with its exact words and the page they are on."
-    },
-    {
-      "id": "review",
-      "vo": "Your team reviews clause by clause, and confirms each one after seeing the source."
-    },
-    {
-      "id": "conflicts",
-      "vo": "When two documents disagree, both quotes sit side by side, ready for a pre-bid query."
-    },
-    {
-      "id": "decision",
-      "vo": "The bid decision is worked out from the tender's thresholds and your company evidence. Your team confirms it."
-    },
-    {
-      "id": "corrigendum",
-      "vo": "Upload a corrigendum, and see what changed, matched to the clause it alters."
-    },
-    {
-      "id": "evidence",
-      "vo": "Certificates, financials and past projects are kept once, and reused for every tender."
-    },
-    {
-      "id": "chat",
-      "vo": "Have a question? Ask the tender. Every answer links to the page it comes from."
-    },
-    {
-      "id": "end",
-      "vo": "TenderPulse. Bid with every clause in view. Start free today."
-    }
+    { "id": "extract", "vo": "It reads every page, and quotes every requirement with its page." },
+    { "id": "review", "vo": "Check each clause against the source, then confirm it in one click." },
+    { "id": "conflicts", "vo": "Two documents disagree? See both quotes, side by side." },
+    { "id": "decision", "vo": "Get a bid decision you can trace. Your team makes the call." },
+    { "id": "corrigendum", "vo": "Corrigendum out? See exactly what changed." },
+    { "id": "evidence", "vo": "Company proof, stored once. Reused on every bid." },
+    { "id": "chat", "vo": "Got a question? Ask the tender. Every answer cites its page." },
+    { "id": "end", "vo": "TenderPulse. Start free today." }
   ]
 }
