@@ -54,10 +54,25 @@ Status colours keep their meaning; the marker is decoration for quotes and never
 
 Rules (after Emil Kowalski's guidance on interface animation):
 
-- Animate `transform` and `opacity` only; 150–300 ms; ease-out `cubic-bezier(0.23, 1, 0.32, 1)` (`--ease-out`) for entering, ease-in-out for moving.
-- Landing page only: section content reveals once on scroll with a short stagger, and the hero highlights its clauses in sequence.
-- No animation on actions people repeat (reviewing clauses, keyboard steps, filters). Hover feedback is colour only.
-- Everything is static under `prefers-reduced-motion: reduce`.
+- Animate `transform` and `opacity` only (the signature stroke and the tour's description height are the two exceptions). Ease-out `cubic-bezier(0.23, 1, 0.32, 1)` (`--ease-out`) for entering, ease-in-out for moving.
+- **Workspace:** 150–300 ms, and no animation on actions people repeat (reviewing clauses, keyboard steps, filters). Hover feedback is colour only.
+- **Landing page:** entrances may run 500–1000 ms because each plays once. Classes in `index.css`, driven by `useReveal` (`data-shown` once per section):
+
+| Effect                                                                                 | Class                             |
+| -------------------------------------------------------------------------------------- | --------------------------------- |
+| Headlines rise word by word out of a clipped line (`Words`)                            | `tp-words` / `tp-words-now`       |
+| Content fades up with an 80 ms stagger (`--i`)                                         | `tp-reveal`                       |
+| Marker sweeps behind a headline word                                                   | `tp-marker` / `tp-mark-reveal`    |
+| Hero page tilts up, a reading line sweeps it, clauses mark in step, pins land          | `tp-page-in`, `tp-scan`, `tp-pin` |
+| Hero tilts a few degrees toward the pointer (fine pointers only)                       | `tp-tilt`                         |
+| Rules and margins draw themselves                                                      | `tp-draw-x` / `tp-draw-y`         |
+| Outcome arrows slide in after their row                                                | `tp-nudge`                        |
+| Product frames straighten up while scrolled into view (scroll-driven, where supported) | `tp-frame`                        |
+| Tour: indicator slides to the active tab; new screen settles in                        | `FeatureShowcase`, `tp-swap`      |
+| Closing card: checks land, the signature draws itself                                  | `tp-sign`                         |
+| Buttons scale to 0.97 on press; arrows lean forward on hover                           | `PRESS`, `ARROW` in `LandingPage` |
+
+- Everything is static under `prefers-reduced-motion: reduce` (final state, no transitions).
 
 ## Landing page
 
@@ -72,10 +87,10 @@ Rules (after Emil Kowalski's guidance on interface animation):
 | § 04 How it works | `#workflow` | Four numbered steps                                                                       |
 | § 05 Trust        | `#trust`    | The one dark band (a `dark` scope), with the safeguards                                   |
 | § 06 Pricing      | `#pricing`  | `PlanCards`                                                                               |
-| § 07 Questions    |             | FAQ as `<details>`                                                                        |
+| § 07 Questions    | `#faq`      | Sticky heading beside numbered questions (`<details>`)                                    |
+| Closing           |             | `SignOffCard`: the call to action set as the bid file's final sign-off page               |
+| Footer            |             | Link columns, back to top, oversized wordmark cut by the page edge                        |
 
 **Screenshots** live in `apps/web/public/landing/<feature>-<light|dark>.webp` (1440 px wide) and swap with the theme. They are captured from a demo workspace with the golden extraction fixture by `scripts/capture-landing-screens.mjs`; the corrigendum and copilot answers are example responses rendered by the real components. Recapture after a visible change to those screens.
 
 **Video:** set `VIDEO.src` (self-hosted MP4/WebM) and `VIDEO.captions` (WebVTT) in `LandingPage.tsx`. The poster becomes a play button; the video starts only on click, with controls and captions.
-
-**Reveal:** `useReveal` (IntersectionObserver) sets `data-shown` once per section; children with `.tp-reveal` and a `--i` index fade up in a 60 ms stagger (300 ms, ease-out). Landing page only, and static under reduced motion.

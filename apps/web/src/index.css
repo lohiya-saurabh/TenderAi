@@ -252,24 +252,213 @@ nav::-webkit-scrollbar,
   }
 }
 
-/* Landing page scroll reveal (useReveal sets data-shown once). */
+/* Landing page motion (docs/DESIGN.md "Motion"). useReveal sets data-shown once per section. */
 .tp-reveal {
   opacity: 0;
-  transform: translateY(12px);
+  transform: translateY(16px);
   transition:
-    opacity 300ms var(--ease-out),
-    transform 300ms var(--ease-out);
-  transition-delay: calc(var(--i, 0) * 60ms);
+    opacity 500ms var(--ease-out),
+    transform 500ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 80ms);
 }
 [data-shown].tp-reveal,
 [data-shown] .tp-reveal {
   opacity: 1;
   transform: none;
 }
-@media (prefers-reduced-motion: reduce) {
-  .tp-reveal {
+
+/* Headlines rise word by word out of a clipped line. */
+.tp-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0 0.08em 0.14em;
+  margin: 0 -0.08em -0.14em;
+}
+.tp-word > span {
+  display: inline-block;
+}
+.tp-words .tp-word > span {
+  transform: translateY(110%);
+  transition: transform 750ms var(--ease-out);
+  transition-delay: calc(var(--w, 0) * 40ms + 60ms);
+}
+[data-shown] .tp-words .tp-word > span {
+  transform: none;
+}
+.tp-words-now .tp-word > span {
+  animation: tp-word-up 850ms var(--ease-out) both;
+  animation-delay: calc(var(--w, 0) * 55ms + 100ms);
+}
+@keyframes tp-word-up {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* Marker sweep on a revealed headline. */
+.tp-mark-reveal {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 700ms var(--ease-out) 650ms;
+}
+[data-shown] .tp-mark-reveal {
+  transform: none;
+}
+
+/* Rules that draw themselves. */
+.tp-draw-x,
+.tp-draw-y {
+  transition: transform 900ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 90ms + 150ms);
+}
+.tp-draw-x {
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.tp-draw-y {
+  transform: scaleY(0);
+  transform-origin: center top;
+}
+[data-shown] .tp-draw-x,
+[data-shown] .tp-draw-y {
+  transform: none;
+}
+
+/* Arrow that slides in after its row. */
+.tp-nudge {
+  opacity: 0;
+  transform: translateX(-8px);
+  transition:
+    opacity 400ms var(--ease-out),
+    transform 400ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 80ms + 250ms);
+}
+[data-shown] .tp-nudge {
+  opacity: 1;
+  transform: none;
+}
+
+/* Hero: the page tilts up into place, a reading line sweeps down it. */
+.tp-page-in {
+  animation: tp-page-in 1000ms var(--ease-out) both;
+  animation-delay: 200ms;
+  transform-origin: 50% 100%;
+}
+@keyframes tp-page-in {
+  from {
+    opacity: 0;
+    transform: perspective(1400px) rotateX(12deg) translateY(32px) scale(0.97);
+  }
+  to {
     opacity: 1;
     transform: none;
+  }
+}
+.tp-scan {
+  animation: tp-scan 2600ms cubic-bezier(0.45, 0, 0.55, 1) 500ms both;
+}
+@keyframes tp-scan {
+  from {
+    transform: translateY(-100%);
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}
+.tp-tilt {
+  transform: perspective(1400px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 600ms var(--ease-out);
+}
+
+/* Product tour: the new screen settles in. */
+.tp-swap {
+  animation: tp-swap 450ms var(--ease-out) both;
+}
+@keyframes tp-swap {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Product frames straighten up as they scroll into view (where supported). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .tp-frame {
+      animation: tp-frame linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+      transform-origin: 50% 0;
+    }
+  }
+}
+@keyframes tp-frame {
+  from {
+    opacity: 0.5;
+    transform: perspective(1600px) rotateX(16deg) scale(0.92) translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* FAQ answer fades in when opened. */
+.tp-faq[open] > p {
+  animation: tp-rise 350ms var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-reveal,
+  .tp-nudge {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .tp-words .tp-word > span,
+  .tp-mark-reveal,
+  .tp-draw-x,
+  .tp-draw-y,
+  .tp-tilt {
+    transform: none;
+    transition: none;
+  }
+  .tp-words-now .tp-word > span,
+  .tp-page-in,
+  .tp-swap,
+  .tp-faq[open] > p {
+    animation: none;
+  }
+  .tp-scan {
+    display: none;
+  }
+}
+
+/* Closing card: the signature draws itself once the section is revealed. */
+.tp-sign path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1600ms cubic-bezier(0.45, 0, 0.55, 1) 900ms;
+}
+[data-shown] .tp-sign path {
+  stroke-dashoffset: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tp-sign path {
+    stroke-dashoffset: 0;
     transition: none;
   }
 }

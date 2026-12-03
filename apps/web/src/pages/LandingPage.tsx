@@ -7,6 +7,8 @@ import { PlanCards } from '@/components/billing/PlanCards.js';
 import { HeroTenderPage } from '@/components/landing/HeroTenderPage.js';
 import { FeatureShowcase } from '@/components/landing/FeatureShowcase.js';
 import { ProductVideo } from '@/components/landing/ProductVideo.js';
+import { SignOffCard } from '@/components/landing/SignOffCard.js';
+import { Words } from '@/components/landing/Words.js';
 import { Button } from '@/components/ui/button.js';
 import { useReveal } from '@/hooks/useReveal.js';
 
@@ -82,6 +84,10 @@ const FAQ = [
     a: 'No. It saves the reading and cross-checking. Your team confirms clauses, resolves conflicts and makes the bid decision.',
   },
   {
+    q: 'What happens when a corrigendum is issued?',
+    a: 'Upload it to the bid. Each change is listed with its quote and page and matched to the tender clause it alters, and the bid decision is flagged for re-evaluation.',
+  },
+  {
     q: 'Can we bid through more than one company?',
     a: 'Yes. One workspace can hold several companies, each with its own profile and evidence, and every bid is checked against the company bidding.',
   },
@@ -89,9 +95,19 @@ const FAQ = [
     q: 'Who sees our documents?',
     a: 'Only members of your workspace. Documents are sent to an AI model to extract requirements and evidence details, and are otherwise kept within your workspace.',
   },
+  {
+    q: 'What does the free plan include?',
+    a: 'One company, one user, up to 3 tender analyses a month and 100 MB of evidence storage. No card is needed.',
+  },
 ];
 
 const DISPLAY = "font-display font-normal tracking-[-0.02em] [font-variation-settings:'opsz'_60]";
+const vars = (v: Record<string, number>) => v as React.CSSProperties;
+/** Landing call-to-action motion: a press response and an arrow that leans forward on hover. */
+const PRESS =
+  'group transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.97] motion-reduce:active:scale-100';
+const ARROW =
+  'h-4 w-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5 motion-reduce:transition-none';
 
 const Section: React.FC<{
   id?: string;
@@ -106,6 +122,12 @@ const Section: React.FC<{
   );
 };
 
+const Mark: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <p className="tp-reveal m-0 text-sm text-muted-foreground">
+    <span className="font-display text-primary">§</span> {children}
+  </p>
+);
+
 /** "§ 02 Product" in the left gutter, the headline beside it. */
 const SectionHead: React.FC<{ mark: string; title: React.ReactNode; lead?: string }> = ({
   mark,
@@ -113,20 +135,19 @@ const SectionHead: React.FC<{ mark: string; title: React.ReactNode; lead?: strin
   lead,
 }) => (
   <div className="mb-12 grid grid-cols-1 gap-4 sm:mb-16 lg:grid-cols-12">
-    <p className="tp-reveal m-0 pt-2 text-sm text-muted-foreground lg:col-span-4">
-      <span className="font-display text-primary">§</span> {mark}
-    </p>
+    <div className="pt-2 lg:col-span-4">
+      <Mark>{mark}</Mark>
+    </div>
     <div className="space-y-4 lg:col-span-8">
       <h2
-        className={`tp-reveal m-0 max-w-[20ch] text-balance text-4xl leading-[1.08] text-foreground sm:text-5xl ${DISPLAY}`}
-        style={{ '--i': 1 } as React.CSSProperties}
+        className={`tp-words m-0 max-w-[20ch] text-balance text-4xl leading-[1.08] text-foreground sm:text-5xl ${DISPLAY}`}
       >
-        {title}
+        <Words>{title}</Words>
       </h2>
       {lead && (
         <p
           className="tp-reveal m-0 max-w-[36rem] text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg"
-          style={{ '--i': 2 } as React.CSSProperties}
+          style={vars({ '--i': 3 })}
         >
           {lead}
         </p>
@@ -135,18 +156,22 @@ const SectionHead: React.FC<{ mark: string; title: React.ReactNode; lead?: strin
   </div>
 );
 
+/** A marked word in a section headline; the marker sweeps in after the words land. */
 const Marked: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <span className="relative whitespace-nowrap">
     <span
       aria-hidden="true"
-      className="absolute inset-x-[-0.06em] bottom-[0.08em] top-[0.45em] rounded-sm bg-marker/55"
+      className="tp-mark-reveal absolute inset-x-[-0.06em] bottom-[0.08em] top-[0.45em] rounded-sm bg-marker/55"
     />
     <em className="relative font-normal italic">{children}</em>
   </span>
 );
 
 export const LandingPage: React.FC = () => (
-  <div className="flex min-h-screen flex-col overflow-x-hidden bg-background text-foreground">
+  <div
+    id="top"
+    className="flex min-h-screen flex-col overflow-x-hidden bg-background text-foreground"
+  >
     <PublicNav />
 
     <main>
@@ -158,23 +183,24 @@ export const LandingPage: React.FC = () => (
               tenders
             </p>
             <h1
-              className={`tp-rise m-0 text-balance text-5xl leading-[1.02] text-foreground sm:text-6xl lg:text-7xl ${DISPLAY}`}
-              style={{ animationDelay: '80ms' }}
+              className={`tp-words-now m-0 text-balance text-5xl leading-[1.02] text-foreground sm:text-6xl lg:text-7xl ${DISPLAY}`}
             >
-              Catch every{' '}
-              <span className="relative">
-                <span
-                  aria-hidden="true"
-                  className="tp-marker absolute inset-x-[-0.06em] bottom-[0.08em] top-[0.42em] rounded-sm bg-marker/55"
-                  style={{ animationDelay: '500ms' }}
-                />
-                <em className="relative font-normal italic">disqualifying</em>
-              </span>{' '}
-              clause before you submit.
+              <Words>
+                Catch every{' '}
+                <span className="relative">
+                  <span
+                    aria-hidden="true"
+                    className="tp-marker absolute inset-x-[-0.06em] bottom-[0.08em] top-[0.42em] rounded-sm bg-marker/55"
+                    style={{ animationDelay: '900ms' }}
+                  />
+                  <em className="relative font-normal italic">disqualifying</em>
+                </span>{' '}
+                clause before you submit.
+              </Words>
             </h1>
             <p
               className="tp-rise m-0 max-w-[34rem] text-pretty text-lg leading-relaxed text-muted-foreground"
-              style={{ animationDelay: '160ms' }}
+              style={{ animationDelay: '450ms' }}
             >
               TenderPulse reads every page of the tender, lists each requirement with its exact
               quote and page, checks it against your company&apos;s evidence and shows your team
@@ -182,19 +208,22 @@ export const LandingPage: React.FC = () => (
             </p>
             <div
               className="tp-rise flex flex-col gap-3 sm:flex-row"
-              style={{ animationDelay: '240ms' }}
+              style={{ animationDelay: '550ms' }}
             >
-              <Button asChild size="lg" className="gap-2">
+              <Button asChild size="lg" className={`gap-2 ${PRESS}`}>
                 <Link to="/signup">
                   Start free
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className={ARROW} />
                 </Link>
               </Button>
-              <Button asChild size="lg" variant="outline">
+              <Button asChild size="lg" variant="outline" className={PRESS}>
                 <a href="#demo">Watch the demo</a>
               </Button>
             </div>
-            <p className="m-0 text-xs text-muted-foreground">
+            <p
+              className="tp-rise m-0 text-xs text-muted-foreground"
+              style={{ animationDelay: '650ms' }}
+            >
               Free plan: one company and up to 3 tender analyses a month.
             </p>
           </div>
@@ -217,17 +246,21 @@ export const LandingPage: React.FC = () => (
           {PROBLEMS.map((p, i) => (
             <li
               key={p.pin}
-              className="tp-reveal grid grid-cols-1 gap-3 py-7 lg:grid-cols-12 lg:gap-8"
-              style={{ '--i': i + 1 } as React.CSSProperties}
+              className="tp-reveal grid grid-cols-1 gap-3 py-7 lg:grid-cols-12 lg:gap-4"
+              style={vars({ '--i': i + 2 })}
             >
-              <p className="m-0 text-pretty text-base text-muted-foreground lg:col-span-4">
+              <p className="m-0 text-pretty text-base text-muted-foreground lg:col-span-4 lg:pr-8">
                 {p.problem}
               </p>
               <p className="m-0 flex items-start gap-3 text-pretty text-base font-semibold text-foreground lg:col-span-6">
-                <ArrowRight aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-primary" />
+                <ArrowRight
+                  aria-hidden="true"
+                  className="tp-nudge mt-1 h-4 w-4 shrink-0 text-primary"
+                  style={vars({ '--i': i + 2 })}
+                />
                 {p.outcome}
               </p>
-              <p className="m-0 pl-7 font-mono text-xs text-muted-foreground lg:col-span-2 lg:pl-0 lg:pt-1 lg:text-right">
+              <p className="m-0 whitespace-nowrap pl-7 font-mono text-xs text-muted-foreground lg:col-span-2 lg:pl-0 lg:pt-1 lg:text-right">
                 {p.pin}
               </p>
             </li>
@@ -241,7 +274,7 @@ export const LandingPage: React.FC = () => (
           title="The whole tender, read and checked in one place."
           lead="Real screens from the workspace, shown with an example tender."
         />
-        <div className="tp-reveal" style={{ '--i': 3 } as React.CSSProperties}>
+        <div className="tp-reveal" style={vars({ '--i': 4 })}>
           <FeatureShowcase />
         </div>
       </Section>
@@ -252,7 +285,7 @@ export const LandingPage: React.FC = () => (
           title="See a tender go from PDF to decision."
           lead="A short walkthrough of uploading a tender, reviewing its clauses and making the bid decision."
         />
-        <div className="tp-reveal" style={{ '--i': 3 } as React.CSSProperties}>
+        <div className="tp-reveal" style={vars({ '--i': 4 })}>
           <ProductVideo
             src={VIDEO.src}
             captions={VIDEO.captions}
@@ -271,16 +304,17 @@ export const LandingPage: React.FC = () => (
         />
         <ol className="m-0 grid list-none grid-cols-1 gap-x-8 gap-y-10 p-0 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((s, i) => (
-            <li
-              key={s.title}
-              className="tp-reveal space-y-3 border-t border-foreground pt-5"
-              style={{ '--i': i + 1 } as React.CSSProperties}
-            >
-              <span className={`block text-4xl tabular-nums leading-none text-primary ${DISPLAY}`}>
-                {i + 1}
-              </span>
-              <h3 className="m-0 text-base font-semibold text-foreground">{s.title}</h3>
-              <p className="m-0 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
+            <li key={s.title} className="space-y-3" style={vars({ '--i': i + 1 })}>
+              <span aria-hidden="true" className="tp-draw-x block h-px bg-foreground" />
+              <div className="tp-reveal space-y-3 pt-2" style={vars({ '--i': i + 2 })}>
+                <span
+                  className={`block text-4xl tabular-nums leading-none text-primary ${DISPLAY}`}
+                >
+                  {i + 1}
+                </span>
+                <h3 className="m-0 text-base font-semibold text-foreground">{s.title}</h3>
+                <p className="m-0 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
+              </div>
             </li>
           ))}
         </ol>
@@ -295,13 +329,15 @@ export const LandingPage: React.FC = () => (
           />
           <ul className="m-0 grid list-none grid-cols-1 gap-8 p-0 md:grid-cols-3">
             {SAFEGUARDS.map((s, i) => (
-              <li
-                key={s.title}
-                className="tp-reveal space-y-2 border-l border-primary/60 pl-5"
-                style={{ '--i': i + 1 } as React.CSSProperties}
-              >
-                <h3 className="m-0 text-base font-semibold text-foreground">{s.title}</h3>
-                <p className="m-0 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
+              <li key={s.title} className="relative pl-5" style={vars({ '--i': i + 1 })}>
+                <span
+                  aria-hidden="true"
+                  className="tp-draw-y absolute inset-y-0 left-0 w-px bg-primary/70"
+                />
+                <div className="tp-reveal space-y-2" style={vars({ '--i': i + 2 })}>
+                  <h3 className="m-0 text-base font-semibold text-foreground">{s.title}</h3>
+                  <p className="m-0 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
+                </div>
               </li>
             ))}
           </ul>
@@ -310,62 +346,98 @@ export const LandingPage: React.FC = () => (
 
       <Section id="pricing">
         <SectionHead mark="06 Pricing" title="Plans for one contractor or a group of companies." />
-        <PlanCards displayMode="all" showToggle={true} />
+        <div className="tp-reveal" style={vars({ '--i': 3 })}>
+          <PlanCards displayMode="all" showToggle={true} />
+        </div>
         <div className="pt-8 text-center">
           <Link
             to="/pricing"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+            className="group inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
           >
             Compare plans
-            <ArrowRight className="h-3.5 w-3.5" />
+            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
           </Link>
         </div>
       </Section>
 
-      <Section className="border-t border-border">
-        <SectionHead mark="07 Questions" title="Frequently asked questions." />
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="divide-y divide-border border-y border-border lg:col-span-8 lg:col-start-5">
-            {FAQ.map(({ q, a }) => (
-              <details key={q} className="group py-5">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-sm text-base font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-                  {q}
-                  <Plus
-                    aria-hidden="true"
-                    className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 ease-out group-open:rotate-45"
-                  />
-                </summary>
-                <p className="m-0 max-w-[40rem] pt-3 text-sm leading-relaxed text-muted-foreground">
-                  {a}
-                </p>
-              </details>
-            ))}
+      <Section id="faq" className="border-t border-border">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-4">
+          <div className="space-y-6 lg:sticky lg:top-24 lg:col-span-4 lg:self-start lg:pr-10">
+            <Mark>07 Questions</Mark>
+            <h2
+              className={`tp-words m-0 text-balance text-4xl leading-[1.08] text-foreground sm:text-5xl ${DISPLAY}`}
+            >
+              <Words>Questions, answered.</Words>
+            </h2>
+            <p
+              className="tp-reveal m-0 text-pretty text-sm leading-relaxed text-muted-foreground"
+              style={vars({ '--i': 3 })}
+            >
+              The quickest way to judge it is on a tender you know. The free plan covers three
+              analyses a month.
+            </p>
+            <Link
+              to="/signup"
+              className="tp-reveal group inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+              style={vars({ '--i': 4 })}
+            >
+              Try it on your next tender
+              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
+            </Link>
           </div>
+          <ol className="m-0 list-none border-t border-border p-0 lg:col-span-8">
+            {FAQ.map(({ q, a }, i) => (
+              <li
+                key={q}
+                className="tp-reveal border-b border-border"
+                style={vars({ '--i': i + 2 })}
+              >
+                <details className="tp-faq group">
+                  <summary className="grid cursor-pointer list-none grid-cols-[2.75rem_1fr_auto] items-baseline gap-2 py-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+                    <span className="font-mono text-xs tabular-nums text-muted-foreground transition-colors duration-200 group-open:text-primary">
+                      Q.{String(i + 1).padStart(2, '0')}
+                    </span>
+                    <span
+                      className={`text-xl leading-snug text-foreground transition-colors duration-200 group-hover:text-primary sm:text-2xl ${DISPLAY}`}
+                    >
+                      {q}
+                    </span>
+                    <span className="flex h-8 w-8 items-center justify-center self-center rounded-full border border-border text-muted-foreground transition-[transform,background-color,color,border-color] duration-300 ease-out group-open:rotate-45 group-open:border-primary group-open:bg-primary group-open:text-primary-foreground motion-reduce:transition-none">
+                      <Plus aria-hidden="true" className="h-4 w-4" />
+                    </span>
+                  </summary>
+                  <p className="m-0 max-w-[40rem] pb-6 pl-[2.75rem] pr-10 text-base leading-relaxed text-muted-foreground">
+                    {a}
+                  </p>
+                </details>
+              </li>
+            ))}
+          </ol>
         </div>
       </Section>
 
       <Section className="border-t border-border">
-        <div className="mx-auto max-w-3xl space-y-8 text-center">
-          <h2
-            className={`tp-reveal m-0 text-balance text-4xl leading-[1.08] text-foreground sm:text-6xl ${DISPLAY}`}
-          >
-            Put your next tender through it <Marked>before</Marked> you submit.
-          </h2>
-          <div
-            className="tp-reveal flex flex-col justify-center gap-3 sm:flex-row"
-            style={{ '--i': 1 } as React.CSSProperties}
-          >
-            <Button asChild size="lg" className="gap-2">
-              <Link to="/signup">
-                Start free
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link to="/pricing">See pricing</Link>
-            </Button>
-          </div>
-        </div>
+        <SignOffCard
+          title={
+            <Words>
+              Put your next tender through it <Marked>before</Marked> you submit.
+            </Words>
+          }
+          titleClassName={`tp-words m-0 text-balance text-4xl leading-[1.05] text-foreground sm:text-5xl lg:text-6xl ${DISPLAY}`}
+          actions={
+            <>
+              <Button asChild size="lg" className={`gap-2 ${PRESS}`}>
+                <Link to="/signup">
+                  Start free
+                  <ArrowRight className={ARROW} />
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="outline" className={PRESS}>
+                <Link to="/pricing">See pricing</Link>
+              </Button>
+            </>
+          }
+        />
       </Section>
     </main>
 

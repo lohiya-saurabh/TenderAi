@@ -25,7 +25,7 @@ export const ProductVideo: React.FC<ProductVideoProps> = ({
 
   if (src && playing) {
     return (
-      <div className="aspect-video overflow-hidden rounded-xl border border-border bg-card shadow-page">
+      <div className="tp-frame aspect-video overflow-hidden rounded-xl border border-border bg-card shadow-page">
         <video className="h-full w-full" src={src} controls autoPlay playsInline title={title}>
           {captions && (
             <track kind="captions" src={captions} srcLang="en" label="English" default />
@@ -36,7 +36,7 @@ export const ProductVideo: React.FC<ProductVideoProps> = ({
   }
 
   return (
-    <div className="relative aspect-video overflow-hidden rounded-xl border border-border bg-card shadow-page">
+    <div className="tp-frame relative aspect-video overflow-hidden rounded-xl border border-border bg-card shadow-page">
       <img
         src={posterLight}
         alt=""
