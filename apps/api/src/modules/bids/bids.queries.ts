@@ -68,24 +68,19 @@ export class BidsQueries {
       .where(eq(schema.bids.organizationId, orgId));
   }
 
-  async listCorrigendumDocuments(orgId: string): Promise<schema.TenderDocument[]> {
-    return this.db
-      .select()
-      .from(schema.tenderDocuments)
+  /** Clauses a corrigendum withdraws: they are no longer requirements of the tender. */
+  async listClauseIdsDeletedByCorrigendum(bidId: string, orgId: string): Promise<Set<string>> {
+    const rows = await this.db
+      .select({ id: schema.corrigendumChanges.targetItemId })
+      .from(schema.corrigendumChanges)
       .where(
         and(
-          eq(schema.tenderDocuments.organizationId, orgId),
-          eq(schema.tenderDocuments.documentType, 'CORRIGENDUM'),
+          eq(schema.corrigendumChanges.bidId, bidId),
+          eq(schema.corrigendumChanges.organizationId, orgId),
+          eq(schema.corrigendumChanges.changeType, 'DELETED'),
         ),
-      )
-      .orderBy(desc(schema.tenderDocuments.uploadedAt));
-  }
-
-  async listComplianceItemsByOrg(orgId: string): Promise<schema.ComplianceItem[]> {
-    return this.db
-      .select()
-      .from(schema.complianceItems)
-      .where(eq(schema.complianceItems.organizationId, orgId));
+      );
+    return new Set(rows.flatMap((r) => (r.id ? [r.id] : [])));
   }
 
   async findLatestDecision(bidId: string, orgId: string): Promise<schema.BidDecision | null> {

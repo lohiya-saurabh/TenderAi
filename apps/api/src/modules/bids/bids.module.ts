@@ -3,7 +3,6 @@
  */
 import { Module } from '@nestjs/common';
 import { BidsController } from '@/modules/bids/bids.controller.js';
-import { TendersController } from '@/modules/bids/tenders.controller.js';
 import { BidsService } from '@/modules/bids/bids.service.js';
 import { BidsRepository } from '@/modules/bids/bids.repository.js';
 import { BidsQueries } from '@/modules/bids/bids.queries.js';
@@ -16,15 +15,21 @@ import {
   AI_DECISION_CLIENT_TOKEN,
 } from '@/modules/bids/application/GetBidDecisionUseCase.js';
 import { AiDecisionClient } from '@/modules/bids/application/AiDecisionClient.js';
+import { AiCorrigendumClient } from '@/modules/bids/application/AiCorrigendumClient.js';
+import { CorrigendumRepository } from '@/modules/bids/corrigendum.repository.js';
+import { CorrigendumService } from '@/modules/bids/corrigendum.service.js';
 
 @Module({
   imports: [ComplianceModule],
-  controllers: [BidsController, TendersController],
+  controllers: [BidsController],
   providers: [
     BidsService,
     BidsRepository,
     BidsQueries,
     GetBidDecisionUseCase,
+    CorrigendumRepository,
+    CorrigendumService,
+    AiCorrigendumClient,
     {
       provide: AI_DECISION_CLIENT_TOKEN,
       useClass: AiDecisionClient,

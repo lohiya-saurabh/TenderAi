@@ -1,79 +1,115 @@
-from tenderpulse_ai.corrigendum.diff_engine import CorrigendumDiffEngine
-from tenderpulse_ai.corrigendum.impact_analyzer import DriftImpactAnalyzer
-from tenderpulse_ai.corrigendum.models import ChangeType, DriftSeverity
+"""Corrigendum diff: the model's changes are kept only when grounded on a corrigendum page."""
+
+import json
+
+import pytest
+from httpx import ASGITransport, AsyncClient
+
+from tenderpulse_ai.config import settings
+from tenderpulse_ai.corrigendum.diff import CorrigendumDiffer
+from tenderpulse_ai.corrigendum.models import CorrigendumDiffRequest
+from tenderpulse_ai.infrastructure.llm import LLMExtractionError
+from tenderpulse_ai.main import app
+
+PAGES = [
+    {"page_number": 1, "text": "Notice header\nThe bid due date is extended to   20 May."},
+    {"page_number": 2, "text": "Clause 7 stands deleted.\nA site visit certificate is required."},
+]
+CLAUSES = [
+    {"key": "ci_due", "clause_reference": "2.1", "page": 3, "title": "Bid due date"},
+    {"key": "ci_seven", "clause_reference": "7", "page": 9, "title": "Bid security form"},
+]
 
 
-def test_corrigendum_diff_detects_deadline_and_turnover_changes():
-    engine = CorrigendumDiffEngine()
+class ScriptedModel:
+    """Stands in for OpenAICompatibleLlmClient.complete_structured with a fixed JSON answer."""
 
-    original_clauses = {
-        "Clause 3.1": "The last date of submission is 2026-10-15 up to 15:00 hours.",
-        "Clause 4.2": "Minimum average annual turnover for last 3 years shall be INR 50 Crores.",
-        "Clause 8.1": "Earnest Money Deposit shall be INR 10,00,000.",
-    }
+    def __init__(self, answer: dict | Exception):
+        self.answer = answer
+        self.prompts: list[str] = []
 
-    corrigendum_text = """
-CORRIGENDUM NO. 1
-
-Item No. 1: Amendment to Clause 3.1
-The last date of submission is extended up to 2026-10-25 at 17:00 hrs.
-
-Item No. 2: Amendment to Clause 4.2
-The minimum average annual turnover is reduced from INR 50 Crores to INR 40 Crores.
-
-Item No. 3: Clause 14.5
-All bidders must submit an Undertaking on INR 100 non-judicial stamp paper regarding non-blacklisting.
-"""
-
-    changes = engine.diff_clauses(original_clauses, corrigendum_text)
-
-    assert len(changes) == 3
-
-    # 1. Deadline change check
-    chg_deadline = changes[0]
-    assert chg_deadline.change_type == ChangeType.DEADLINE_CHANGE
-    assert chg_deadline.severity == DriftSeverity.HIGH
-    assert "extended" in chg_deadline.amended_text.lower()
-
-    # 2. Turnover modification check
-    chg_turnover = changes[1]
-    assert chg_turnover.change_type == ChangeType.MODIFICATION
-    assert chg_turnover.severity == DriftSeverity.CRITICAL
-    assert chg_turnover.category == "FINANCIAL"
-    assert "40" in chg_turnover.extracted_delta.get("extracted_amounts", [])
-
-    # 3. Addition check
-    chg_addition = changes[2]
-    assert chg_addition.change_type == ChangeType.ADDITION
-    assert chg_addition.severity == DriftSeverity.CRITICAL  # Mentions non-blacklisting
+    async def complete_structured(self, system_prompt, user_prompt, parse, **_):
+        self.prompts.append(user_prompt)
+        if isinstance(self.answer, Exception):
+            raise self.answer
+        return parse({"choices": [{"message": {"content": json.dumps(self.answer)}}]})
 
 
-def test_drift_impact_analyzer_generates_favorable_report():
-    engine = CorrigendumDiffEngine()
-    analyzer = DriftImpactAnalyzer()
-
-    original_clauses = {
-        "Clause 4.2": "Minimum average annual turnover: INR 50 Crores.",
-        "Clause 3.1": "Submission date: 2026-10-15.",
-    }
-
-    corrigendum_text = """
-Clause 3.1: Submission date is extended up to 2026-10-25.
-Clause 4.2: Turnover requirement is reduced to INR 35 Crores.
-"""
-
-    changes = engine.diff_clauses(original_clauses, corrigendum_text)
-    report = analyzer.analyze_impact(
-        tender_id="tnd_nhai_01",
-        corrigendum_id="corr_01",
-        changes=changes,
-        corrigendum_number=1,
+def _request(pages=PAGES) -> CorrigendumDiffRequest:
+    return CorrigendumDiffRequest.model_validate(
+        {"corrigendum_document_id": "doc_c1", "pages": pages, "clauses": CLAUSES}
     )
 
-    assert report.tender_id == "tnd_nhai_01"
-    assert report.corrigendum_id == "corr_01"
-    assert report.overall_impact == "FAVORABLE"
-    assert report.requires_decision_reevaluation is True
-    assert len(report.action_items) >= 2
-    assert "TIMELINE" in report.affected_categories
-    assert "FINANCIAL" in report.affected_categories
+
+def _change(change, target, quote, summary="Changed."):
+    return {"change": change, "target": target, "quote": quote, "summary": summary}
+
+
+async def test_grounded_changes_take_the_page_holding_the_quote():
+    model = ScriptedModel(
+        {
+            "changes": [
+                _change("DEADLINE", "ci_due", "The bid due date is extended to 20 May."),
+                _change("deleted", "ci_seven", "Clause 7 stands deleted."),
+                _change("ADDED", None, "A site visit certificate is required."),
+            ]
+        }
+    )
+    result = await CorrigendumDiffer(model).diff(_request())
+
+    assert [(c.change_type, c.target_key, c.page) for c in result.changes] == [
+        ("DEADLINE", "ci_due", 1),
+        ("DELETED", "ci_seven", 2),
+        ("ADDED", None, 2),
+    ]
+    assert result.rejected == 0
+    assert "ci_seven | 7 | p.9 | Bid security form" in model.prompts[0]
+
+
+async def test_ungrounded_quotes_unknown_types_and_invented_keys_are_not_kept():
+    model = ScriptedModel(
+        {
+            "changes": [
+                _change("MODIFIED", "ci_due", "The bid due date is extended to 30 June."),
+                _change("SEVERITY_HIGH", "ci_due", "Clause 7 stands deleted."),
+                _change("MODIFIED", "ci_made_up", "A site visit certificate is required."),
+                _change("ADDED", None, "Clause 7 stands deleted.", summary=""),
+            ]
+        }
+    )
+    result = await CorrigendumDiffer(model).diff(_request())
+
+    assert [(c.change_type, c.target_key) for c in result.changes] == [("MODIFIED", None)]
+    assert result.rejected == 3
+
+
+async def test_no_model_answer_raises_instead_of_an_empty_diff():
+    model = ScriptedModel(LLMExtractionError("all providers rate-limited"))
+    with pytest.raises(LLMExtractionError):
+        await CorrigendumDiffer(model).diff(_request())
+
+
+async def test_long_corrigenda_are_read_in_windows_and_duplicates_merge():
+    pages = [{"page_number": n, "text": f"Page {n}. Clause 7 stands deleted."} for n in range(1, 7)]
+    model = ScriptedModel({"changes": [_change("DELETED", "ci_seven", "Clause 7 stands deleted.")]})
+    result = await CorrigendumDiffer(model).diff(_request(pages))
+
+    assert len(model.prompts) == 2
+    assert len(result.changes) == 1
+
+
+async def test_endpoint_requires_the_internal_key_and_maps_llm_failure_to_503(monkeypatch):
+    payload = {"corrigendumDocumentId": "doc_c1", "pages": PAGES, "clauses": CLAUSES}
+    monkeypatch.setattr(
+        CorrigendumDiffer, "_client", lambda self: ScriptedModel(LLMExtractionError("down"))
+    )
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        denied = await client.post("/api/v1/corrigendum/diff", json=payload)
+        failed = await client.post(
+            "/api/v1/corrigendum/diff",
+            json=payload,
+            headers={"X-Internal-Service-Key": settings.internal_service_key},
+        )
+    assert denied.status_code == 401
+    assert failed.status_code == 503
+    assert failed.json()["error"] == "LLM_EXTRACTION_FAILED"

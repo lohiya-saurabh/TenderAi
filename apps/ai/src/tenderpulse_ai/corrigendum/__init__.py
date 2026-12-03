@@ -1,1 +1,1 @@
-"""Corrigendum AST Diffing & Semantic Requirement Drift Radar package."""
+"""Corrigendum diff: which tender clauses a corrigendum changes, adds or deletes (LLM-only)."""

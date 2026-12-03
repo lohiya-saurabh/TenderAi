@@ -1,44 +1,48 @@
-from enum import Enum
-from typing import Any
+"""Wire contract of POST /api/v1/corrigendum/diff."""
 
-from pydantic import BaseModel, Field
+from typing import Literal
 
+from pydantic import AliasChoices, BaseModel, Field
 
-class ChangeType(str, Enum):
-    MODIFICATION = "MODIFICATION"
-    ADDITION = "ADDITION"
-    DELETION = "DELETION"
-    DEADLINE_CHANGE = "DEADLINE_CHANGE"
-    CLARIFICATION = "CLARIFICATION"
+from tenderpulse_ai.extraction.contracts import NormalizedPage
+
+ChangeType = Literal["MODIFIED", "ADDED", "DELETED", "DEADLINE"]
+CHANGE_TYPES: tuple[str, ...] = ("MODIFIED", "ADDED", "DELETED", "DEADLINE")
 
 
-class DriftSeverity(str, Enum):
-    CRITICAL = "CRITICAL"  # Affects hard eligibility (disqualification risk)
-    HIGH = "HIGH"  # Changes dates/EMD/stamp paper
-    MEDIUM = "MEDIUM"  # Moderate procedural adjustment
-    LOW = "LOW"  # Non-binding clarification
+class TenderClause(BaseModel):
+    """A clause already extracted from the original tender, as the model sees it."""
+
+    key: str = Field(..., min_length=1)
+    clause_reference: str | None = Field(
+        default=None, validation_alias=AliasChoices("clause_reference", "clauseReference")
+    )
+    page: int | None = None
+    title: str
 
 
-class ClauseChange(BaseModel):
-    change_id: str
-    clause_reference: str
+class CorrigendumDiffRequest(BaseModel):
+    corrigendum_document_id: str = Field(
+        ...,
+        min_length=1,
+        validation_alias=AliasChoices("corrigendum_document_id", "corrigendumDocumentId"),
+    )
+    pages: list[NormalizedPage] = Field(..., min_length=1)
+    clauses: list[TenderClause] = Field(default_factory=list)
+
+
+class CorrigendumChange(BaseModel):
     change_type: ChangeType
-    category: str = Field(default="GENERAL")
-    original_text: str | None = None
-    amended_text: str
-    extracted_delta: dict[str, Any] = Field(default_factory=dict)
-    severity: DriftSeverity = DriftSeverity.MEDIUM
-    verbatim_quote: str
+    # Key of the tender clause this change acts on; None when the corrigendum adds new text
+    # or names no clause the tender list holds.
+    target_key: str | None
+    page: int
+    quote: str
+    summary: str
 
 
-class CorrigendumImpactReport(BaseModel):
-    tender_id: str
-    corrigendum_id: str
-    corrigendum_number: int = 1
-    issue_date: str
-    changes: list[ClauseChange] = Field(default_factory=list)
-    overall_impact: str = "NEUTRAL"  # FAVORABLE | ADVERSE | NEUTRAL
-    requires_decision_reevaluation: bool = False
-    affected_categories: list[str] = Field(default_factory=list)
-    action_items: list[str] = Field(default_factory=list)
-    metadata: dict[str, Any] = Field(default_factory=dict)
+class CorrigendumDiffResponse(BaseModel):
+    corrigendum_document_id: str
+    changes: list[CorrigendumChange]
+    # Model items dropped by validation (quote not on a corrigendum page, unknown change type).
+    rejected: int

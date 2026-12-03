@@ -17,6 +17,8 @@ from tenderpulse_ai.chat import (
     ChatQueryResponse,
 )
 from tenderpulse_ai.config import settings
+from tenderpulse_ai.corrigendum.diff import CorrigendumDiffer
+from tenderpulse_ai.corrigendum.models import CorrigendumDiffRequest, CorrigendumDiffResponse
 from tenderpulse_ai.decision import (
     BidDecisionAgent,
     BidDecisionRequest,
@@ -500,6 +502,16 @@ async def extract_company_evidence(request: CompanyEvidenceExtractionRequest):
         len(result.chunks),
     )
     return result
+
+
+@app.post(
+    "/api/v1/corrigendum/diff",
+    response_model=CorrigendumDiffResponse,
+    dependencies=[Depends(verify_internal_key)],
+)
+async def diff_corrigendum(request: CorrigendumDiffRequest):
+    """Changes a corrigendum makes to the tender's extracted clauses (LLM-only, 503 on failure)."""
+    return await CorrigendumDiffer().diff(request)
 
 
 @app.get("/api/v1/worker/queue-status", dependencies=[Depends(verify_internal_key)])
