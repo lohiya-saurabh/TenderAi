@@ -102,7 +102,7 @@ export const OnboardingPage: React.FC = () => {
         {/* Header Branding */}
         <div className="text-center space-y-2">
           <div className="mb-2 inline-flex">
-            <LogoMark className="h-10 w-9" />
+            <LogoMark className="h-10 w-10" />
           </div>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             Welcome to TenderPulse AI, {user?.name?.split(' ')[0] || 'Partner'}

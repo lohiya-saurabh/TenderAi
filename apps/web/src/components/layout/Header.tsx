@@ -64,7 +64,9 @@ export const Header: React.FC = () => {
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 py-2">
+        <div className="ml-auto flex items-center gap-1 py-3">
+          <CompanySelector />
+          <span aria-hidden="true" className="mx-2 h-5 w-px bg-border" />
           <button
             type="button"
             onClick={toggleTheme}
@@ -74,7 +76,6 @@ export const Header: React.FC = () => {
           >
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
-          <CompanySelector />
           <NotificationBell />
           <UserAccountMenu />
         </div>

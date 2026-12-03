@@ -54,6 +54,7 @@ export default {
           foreground: 'hsl(var(--card-foreground))',
         },
         marker: 'hsl(var(--marker))',
+        'brand-marker': 'hsl(var(--brand-marker))',
         quote: {
           DEFAULT: 'hsl(var(--quote-bg))',
           border: 'hsl(var(--quote-border))',

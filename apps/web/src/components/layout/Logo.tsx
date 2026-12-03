@@ -1,28 +1,24 @@
 import React from 'react';
 
 /**
- * The TenderPulse mark: a tender page with one clause marked (docs/DESIGN.md), and the name
- * in the display serif. Colours come from tokens, so it follows the theme and the app
- * header's dark scope.
+ * The TenderPulse mark: a solid tender page with a folded corner and one line swept by the
+ * marker, which runs off the page's edge (docs/DESIGN.md). Ink and paper come from the theme
+ * tokens, so the page inverts in dark scopes; the marker is `brand-marker`, the same bright
+ * yellow in both themes. Square, so it also serves as the favicon.
  */
-export const LogoMark: React.FC<{ className?: string }> = ({ className = 'h-7 w-6' }) => (
-  <svg viewBox="0 0 24 28" className={className} aria-hidden="true">
+export const LogoMark: React.FC<{ className?: string }> = ({ className = 'h-7 w-7' }) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
     <path
-      d="M2.5 1.5h13l6 6v19h-19z"
-      className="fill-card stroke-foreground"
-      strokeWidth="1.75"
+      d="M5 2.5h10.2L20 7.3v14.2H5z"
+      className="fill-foreground stroke-foreground"
+      strokeWidth="1"
       strokeLinejoin="round"
     />
-    <path
-      d="M15.5 1.5v6h6"
-      className="fill-none stroke-foreground"
-      strokeWidth="1.75"
-      strokeLinejoin="round"
-    />
-    <rect x="6" y="10.5" width="10" height="1.6" rx=".8" className="fill-foreground/35" />
-    <rect x="4.75" y="14.25" width="14.5" height="5" rx="1.25" className="fill-marker" />
-    <rect x="6" y="15.95" width="12" height="1.6" rx=".8" className="fill-foreground" />
-    <rect x="6" y="22.25" width="8" height="1.6" rx=".8" className="fill-foreground/35" />
+    <path d="M15.2 2.5v4.8H20z" className="fill-background" />
+    <path d="M15.2 2.5v4.8H20z" className="fill-foreground/45" />
+    <rect x="7.5" y="9.4" width="7.5" height="1.5" rx=".75" className="fill-background" />
+    <rect x="2" y="12.5" width="15.5" height="3.6" rx=".9" className="fill-brand-marker" />
+    <rect x="7.5" y="18.2" width="5.5" height="1.5" rx=".75" className="fill-background" />
   </svg>
 );
 

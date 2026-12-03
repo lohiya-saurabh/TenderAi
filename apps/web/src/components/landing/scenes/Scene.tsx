@@ -132,7 +132,7 @@ const SceneChrome: React.FC<{ crumb: string }> = ({ crumb }) => (
   <>
     <div className="dark flex h-10 shrink-0 items-center gap-5 bg-background px-5 text-foreground">
       <span className="flex items-center gap-2">
-        <LogoMark className="h-5 w-4" />
+        <LogoMark className="h-5 w-5" />
         <span className="font-display text-sm">TenderPulse</span>
       </span>
       <span className="text-xs font-medium text-foreground">Bids</span>

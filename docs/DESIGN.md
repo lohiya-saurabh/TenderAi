@@ -79,6 +79,9 @@ Rules (after Emil Kowalski's guidance on interface animation):
 ## Workspace
 
 - **Shell:** the header is a `dark` scope, 56 px; the current page is marked by a primary bar under its label.
+- **Header controls:** on the right, in this order: company switcher (initials square, name, a Radix menu titled "Bidding as" with one choice per company and "Add a company", which opens a dialog), a divider, then 32 px icon buttons for theme and notifications, then the account menu (avatar; name from `lg` up). All are `h-8`.
+- **Menus** (`ui/dropdown-menu`): `bg-popover`, `rounded-lg`, hairline border, `shadow-lg`, a 150 ms fade and slide (none under reduced motion); items are `min-h-8` `text-sm` with a muted 16 px leading icon and a `muted` focus fill. Native selects get the same chevron from `index.css`.
+- **Logo** (`layout/Logo.tsx`, `public/favicon.svg`): an ink page with a folded corner and one line swept by the marker, which runs off the page edge. The marker uses `brand-marker`, a fixed yellow that stays bright in both themes (the logo mark only).
 - **Surfaces:** cards are `bg-card`, a hairline `border`, `rounded-lg`; no shadow. Shadows are for floating layers only.
 - **Controls:** buttons and inputs have no shadow and a 2 px focus ring; outline buttons sit on `card`. Tabs are an underline (`ui/tabs`).
 - **Tables:** muted header band, `text-xs` heads, row hover `muted/40`, inside `overflow-x-auto`.

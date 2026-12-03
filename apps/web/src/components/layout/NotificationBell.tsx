@@ -17,9 +17,14 @@ import {
   triggerNotificationScan,
   type NotificationItem,
 } from '@/api/notifications.js';
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent } from '@/components/ui/dropdown-menu.js';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from '@/components/ui/dropdown-menu.js';
 import { Button } from '@/components/ui/button.js';
-import { Badge } from '@/components/ui/badge.js';
+import { Badge } from '@/components/common/Badge.js';
 import { Spinner } from '@/components/common/Spinner.js';
 
 export const NotificationBell: React.FC = () => {
@@ -138,33 +143,30 @@ export const NotificationBell: React.FC = () => {
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
-        <Button
+        <button
           type="button"
-          variant="outline"
-          size="sm"
-          className="relative h-8 w-8 px-0 border-border/60 hover:bg-accent hover:text-accent-foreground transition-colors"
-          aria-label="View notifications"
+          className="relative inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-muted data-[state=open]:text-foreground"
+          aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
         >
-          <Bell className="h-4 w-4 text-muted-foreground" />
+          <Bell className="h-4 w-4" />
           {unreadCount > 0 && (
-            <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-2xs font-bold text-primary-foreground">
+            <span
+              aria-hidden="true"
+              className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-2xs font-semibold tabular-nums text-primary-foreground ring-2 ring-background"
+            >
               {unreadCount > 9 ? '9+' : unreadCount}
             </span>
           )}
-        </Button>
+        </button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent
-        align="end"
-        sideOffset={8}
-        className="w-80 sm:w-96 p-0 border border-border bg-popover shadow-2xl z-50 text-popover-foreground overflow-hidden"
-      >
+      <DropdownMenuContent align="end" sideOffset={8} className="w-80 p-0 sm:w-96">
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-muted/40">
+        <div className="flex items-center justify-between border-b border-border px-3 py-2">
           <div className="flex items-center gap-2">
             <span className="font-semibold text-sm text-foreground">Notifications</span>
             {unreadCount > 0 && (
-              <Badge variant="secondary" className="text-xs px-1.5 py-0 h-5">
+              <Badge variant="primary" size="sm">
                 {unreadCount} new
               </Badge>
             )}
@@ -178,7 +180,8 @@ export const NotificationBell: React.FC = () => {
               className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
               onClick={handleTriggerScan}
               disabled={scanning}
-              title="Scan for imminent deadlines"
+              title="Check for upcoming deadlines"
+              aria-label="Check for upcoming deadlines"
             >
               {scanning ? (
                 <Spinner size="sm" className="h-3 w-3" />
@@ -205,7 +208,7 @@ export const NotificationBell: React.FC = () => {
         </div>
 
         {/* List Content */}
-        <div className="max-h-[380px] overflow-y-auto divide-y divide-border bg-popover">
+        <div className="max-h-96 overflow-y-auto p-1">
           {notifications.length === 0 ? (
             <div className="p-8 text-center text-xs text-muted-foreground">
               <Bell className="mx-auto h-8 w-8 mb-2 opacity-40 text-muted-foreground" />
@@ -214,21 +217,17 @@ export const NotificationBell: React.FC = () => {
             </div>
           ) : (
             notifications.map((notif) => (
-              <div
+              <DropdownMenuItem
                 key={notif.id}
-                onClick={() => handleNotificationClick(notif)}
-                className={`flex items-start gap-3 p-3.5 text-xs transition-colors cursor-pointer hover:bg-accent/60 ${
-                  !notif.isRead
-                    ? 'bg-accent/25 hover:bg-accent/50'
-                    : 'opacity-80 hover:bg-accent/40'
-                }`}
+                onSelect={() => handleNotificationClick(notif)}
+                className={`items-start gap-3 py-2.5 text-xs ${notif.isRead ? '' : 'bg-primary/5'}`}
               >
-                {renderCategoryIcon(notif.category)}
+                <span className="contents">{renderCategoryIcon(notif.category)}</span>
 
                 <div className="flex-1 min-w-0 space-y-1">
                   <div className="flex items-center justify-between gap-1">
                     <p
-                      className={`truncate ${!notif.isRead ? 'text-foreground font-semibold' : 'text-muted-foreground font-medium'}`}
+                      className={`m-0 truncate ${!notif.isRead ? 'font-semibold text-foreground' : 'font-medium text-muted-foreground'}`}
                     >
                       {notif.title}
                     </p>
@@ -237,7 +236,7 @@ export const NotificationBell: React.FC = () => {
                     </span>
                   </div>
 
-                  <p className="text-muted-foreground line-clamp-2 leading-relaxed">
+                  <p className="m-0 line-clamp-2 leading-relaxed text-muted-foreground">
                     {notif.message}
                   </p>
                 </div>
@@ -255,7 +254,7 @@ export const NotificationBell: React.FC = () => {
                     <Check className="h-3 w-3" />
                   </Button>
                 )}
-              </div>
+              </DropdownMenuItem>
             ))
           )}
         </div>
