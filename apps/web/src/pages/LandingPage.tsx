@@ -6,6 +6,7 @@ import { PublicFooter } from '@/components/layout/PublicFooter.js';
 import { PlanCards } from '@/components/billing/PlanCards.js';
 import { HeroTenderPage } from '@/components/landing/HeroTenderPage.js';
 import { FeatureShowcase } from '@/components/landing/FeatureShowcase.js';
+import { ScrollShowcase } from '@/components/landing/ScrollShowcase.js';
 import { ProductVideo } from '@/components/landing/ProductVideo.js';
 import { SignOffCard } from '@/components/landing/SignOffCard.js';
 import { Words } from '@/components/landing/Words.js';
@@ -116,8 +117,12 @@ const Section: React.FC<{
 }> = ({ id, className = '', children }) => {
   const ref = useReveal<HTMLElement>();
   return (
-    <section ref={ref} id={id} className={`scroll-mt-16 py-20 sm:py-28 ${className}`}>
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">{children}</div>
+    <section
+      ref={ref}
+      id={id}
+      className={`scroll-mt-16 py-20 sm:py-24 lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:py-16 lg-short:py-4 ${className}`}
+    >
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">{children}</div>
     </section>
   );
 };
@@ -129,12 +134,16 @@ const Mark: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 );
 
 /** "§ 02 Product" in the left gutter, the headline beside it. */
-const SectionHead: React.FC<{ mark: string; title: React.ReactNode; lead?: string }> = ({
-  mark,
-  title,
-  lead,
-}) => (
-  <div className="mb-12 grid grid-cols-1 gap-4 sm:mb-16 lg:grid-cols-12">
+const SectionHead: React.FC<{
+  mark: string;
+  title: React.ReactNode;
+  lead?: string;
+  /** Tighter spacing, for a section that must fit one screen with a large body. */
+  compact?: boolean;
+}> = ({ mark, title, lead, compact }) => (
+  <div
+    className={`grid grid-cols-1 gap-4 lg:grid-cols-12 ${compact ? 'mb-8' : 'mb-12 sm:mb-16 lg:mb-12'}`}
+  >
     <div className="pt-2 lg:col-span-4">
       <Mark>{mark}</Mark>
     </div>
@@ -170,13 +179,13 @@ const Marked: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 export const LandingPage: React.FC = () => (
   <div
     id="top"
-    className="flex min-h-screen flex-col overflow-x-hidden bg-background text-foreground"
+    className="flex min-h-screen flex-col overflow-x-clip bg-background text-foreground"
   >
     <PublicNav />
 
     <main>
-      <section className="relative overflow-hidden">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-4 pb-20 pt-16 sm:px-6 sm:pt-24 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:pb-28">
+      <section className="relative overflow-hidden lg:flex lg:min-h-[calc(100svh-4rem)] lg:items-center">
+        <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-14 px-4 pb-20 pt-16 sm:px-6 sm:pt-24 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-12">
           <div className="space-y-7 lg:col-span-6">
             <p className="tp-rise m-0 text-sm text-muted-foreground">
               <span className="font-display text-primary">§</span> Bid assurance for large works
@@ -268,31 +277,58 @@ export const LandingPage: React.FC = () => (
         </ol>
       </Section>
 
-      <Section id="product">
-        <SectionHead
-          mark="02 Product"
-          title="The whole tender, read and checked in one place."
-          lead="Real screens from the workspace, shown with an example tender."
-        />
-        <div className="tp-reveal" style={vars({ '--i': 4 })}>
-          <FeatureShowcase />
+      <div id="product" className="scroll-mt-0">
+        <div className="hidden lg:block">
+          <ScrollShowcase
+            head={
+              <SectionHead
+                compact
+                mark="02 Product"
+                title="The whole tender, read and checked in one place."
+              />
+            }
+          />
         </div>
-      </Section>
+        <div className="lg:hidden">
+          <Section>
+            <SectionHead
+              mark="02 Product"
+              title="The whole tender, read and checked in one place."
+              lead="Real screens from the workspace, shown with an example tender."
+            />
+            <div className="tp-reveal" style={vars({ '--i': 4 })}>
+              <FeatureShowcase />
+            </div>
+          </Section>
+        </div>
+      </div>
 
       <Section id="demo" className="border-t border-border">
-        <SectionHead
-          mark="03 Demo"
-          title="See a tender go from PDF to decision."
-          lead="A short walkthrough of uploading a tender, reviewing its clauses and making the bid decision."
-        />
-        <div className="tp-reveal" style={vars({ '--i': 4 })}>
-          <ProductVideo
-            src={VIDEO.src}
-            captions={VIDEO.captions}
-            posterLight="/landing/review-light.webp"
-            posterDark="/landing/review-dark.webp"
-            title="TenderPulse product walkthrough"
-          />
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-4">
+          <div className="space-y-5 lg:col-span-4 lg:pr-10">
+            <Mark>03 Demo</Mark>
+            <h2
+              className={`tp-words m-0 text-balance text-4xl leading-[1.08] text-foreground sm:text-5xl ${DISPLAY}`}
+            >
+              <Words>See a tender go from PDF to decision.</Words>
+            </h2>
+            <p
+              className="tp-reveal m-0 text-pretty text-base leading-relaxed text-muted-foreground"
+              style={vars({ '--i': 3 })}
+            >
+              A short walkthrough of uploading a tender, reviewing its clauses and making the bid
+              decision.
+            </p>
+          </div>
+          <div className="tp-reveal lg:col-span-8" style={vars({ '--i': 4 })}>
+            <ProductVideo
+              src={VIDEO.src}
+              captions={VIDEO.captions}
+              posterLight="/landing/review-light.webp"
+              posterDark="/landing/review-dark.webp"
+              title="TenderPulse product walkthrough"
+            />
+          </div>
         </div>
       </Section>
 
@@ -345,11 +381,15 @@ export const LandingPage: React.FC = () => (
       </div>
 
       <Section id="pricing">
-        <SectionHead mark="06 Pricing" title="Plans for one contractor or a group of companies." />
+        <SectionHead
+          compact
+          mark="06 Pricing"
+          title="Plans for one contractor or a group of companies."
+        />
         <div className="tp-reveal" style={vars({ '--i': 3 })}>
-          <PlanCards displayMode="all" showToggle={true} />
+          <PlanCards displayMode="all" showToggle={true} compact />
         </div>
-        <div className="pt-8 text-center">
+        <div className="pt-8 text-center lg-short:pt-4">
           <Link
             to="/pricing"
             className="group inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"

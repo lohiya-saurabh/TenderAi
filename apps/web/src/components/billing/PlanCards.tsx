@@ -127,12 +127,15 @@ export interface PlanCardsProps {
   initialInterval?: BillingInterval;
   displayMode?: 'all' | 'flagship';
   showToggle?: boolean;
+  /** Limits only, without the capability lists (the landing page; /pricing shows them all). */
+  compact?: boolean;
 }
 
 export const PlanCards: React.FC<PlanCardsProps> = ({
   initialInterval = 'MONTHLY',
   displayMode = 'all',
   showToggle = true,
+  compact = false,
 }) => {
   const [billingInterval, setBillingInterval] = useState<BillingInterval>(initialInterval);
   const [plans, setPlans] = useState<PlanDefinition[]>(CANONICAL_PLANS);
@@ -336,17 +339,19 @@ export const PlanCards: React.FC<PlanCardsProps> = ({
                 </div>
 
                 {/* Features List */}
-                <div className="space-y-2 pt-3 border-t border-border/60">
-                  <p className="text-2xs font-semibold text-muted-foreground">Key capabilities</p>
-                  <ul className="space-y-1.5 text-xs text-muted-foreground">
-                    {plan.features.map((feat, idx) => (
-                      <li key={idx} className="flex items-start gap-2">
-                        <Check className="h-3.5 w-3.5 text-foreground shrink-0 mt-0.5" />
-                        <span className="text-2xs leading-snug">{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                {!compact && (
+                  <div className="space-y-2 pt-3 border-t border-border/60">
+                    <p className="text-2xs font-semibold text-muted-foreground">Key capabilities</p>
+                    <ul className="space-y-1.5 text-xs text-muted-foreground">
+                      {plan.features.map((feat, idx) => (
+                        <li key={idx} className="flex items-start gap-2">
+                          <Check className="h-3.5 w-3.5 text-foreground shrink-0 mt-0.5" />
+                          <span className="text-2xs leading-snug">{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
 
                 {/* CTA Button */}
                 <div className="pt-4">

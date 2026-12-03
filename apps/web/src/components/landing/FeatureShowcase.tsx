@@ -6,7 +6,7 @@ import { Badge } from '@/components/common/Badge.js';
  * Product tour on the landing page. Each tab shows a real screenshot of the app, taken from the
  * demo workspace (example tender data, labelled as such), in the viewer's theme.
  */
-const FEATURES = [
+export const FEATURES = [
   {
     id: 'extract',
     title: 'Every requirement, quoted',

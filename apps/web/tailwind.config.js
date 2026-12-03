@@ -11,6 +11,10 @@ export default {
       },
     },
     extend: {
+      // Desktop windows too short for a full section at normal padding (e.g. 1280x800).
+      screens: {
+        'lg-short': { raw: '(min-width: 1024px) and (max-height: 860px)' },
+      },
       // One type scale: 2xs (11px) for dense labels, then Tailwind's xs..4xl. No pixel sizes.
       fontSize: {
         '2xs': ['0.6875rem', { lineHeight: '1rem' }],

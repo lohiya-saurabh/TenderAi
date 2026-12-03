@@ -69,6 +69,7 @@ Rules (after Emil Kowalski's guidance on interface animation):
 | Outcome arrows slide in after their row                                                | `tp-nudge`                        |
 | Product frames straighten up while scrolled into view (scroll-driven, where supported) | `tp-frame`                        |
 | Tour: indicator slides to the active tab; new screen settles in                        | `FeatureShowcase`, `tp-swap`      |
+| Desktop tour pins while scrolling; a rail fills, screenshots crossfade per feature     | `ScrollShowcase`                  |
 | Closing card: checks land, the signature draws itself                                  | `tp-sign`                         |
 | Buttons scale to 0.97 on press; arrows lean forward on hover                           | `PRESS`, `ARROW` in `LandingPage` |
 
@@ -86,20 +87,20 @@ Rules (after Emil Kowalski's guidance on interface animation):
 
 ## Landing page
 
-`pages/LandingPage.tsx`, built from `components/landing/` and `components/layout/Public*.tsx`. Sections follow the hero in order, each headed by a section mark in the left gutter and a serif headline:
+`pages/LandingPage.tsx`, built from `components/landing/` and `components/layout/Public*.tsx`. Sections follow the hero in order, each headed by a section mark in the left gutter and a serif headline. From `lg` up every section is one screen high (`min-h-[100svh]`, content centred) and its content fits 1280×800 and larger; windows under 860 px tall get tighter padding (the `lg-short` screen in `tailwind.config.js`). The page root clips with `overflow-x-clip`, not `hidden`, so sticky elements keep working.
 
-| Section           | Anchor      | Content                                                                                   |
-| ----------------- | ----------- | ----------------------------------------------------------------------------------------- |
-| Hero              |             | Headline with the marker sweep, example tender page with citation pins (`HeroTenderPage`) |
-| § 01 The problem  |             | Problem → outcome rows, each with a pin                                                   |
-| § 02 Product      | `#product`  | `FeatureShowcase`: seven tabs, each a real app screenshot labelled "Example data"         |
-| § 03 Demo         | `#demo`     | `ProductVideo`: 16:9 frame; "Video coming soon" until `VIDEO.src` is set                  |
-| § 04 How it works | `#workflow` | Four numbered steps                                                                       |
-| § 05 Trust        | `#trust`    | The one dark band (a `dark` scope), with the safeguards                                   |
-| § 06 Pricing      | `#pricing`  | `PlanCards`                                                                               |
-| § 07 Questions    | `#faq`      | Sticky heading beside numbered questions (`<details>`)                                    |
-| Closing           |             | `SignOffCard`: the call to action set as the bid file's final sign-off page               |
-| Footer            |             | Link columns, back to top, oversized wordmark cut by the page edge                        |
+| Section           | Anchor      | Content                                                                                                                                                                                       |
+| ----------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hero              |             | Headline with the marker sweep, example tender page with citation pins (`HeroTenderPage`)                                                                                                     |
+| § 01 The problem  |             | Problem → outcome rows, each with a pin                                                                                                                                                       |
+| § 02 Product      | `#product`  | Seven features, each a real app screenshot labelled "Example data": `ScrollShowcase` on desktop (pinned, one stretch of scroll per feature, click to jump), `FeatureShowcase` tabs below `lg` |
+| § 03 Demo         | `#demo`     | `ProductVideo`: 16:9 frame; "Video coming soon" until `VIDEO.src` is set                                                                                                                      |
+| § 04 How it works | `#workflow` | Four numbered steps                                                                                                                                                                           |
+| § 05 Trust        | `#trust`    | The one dark band (a `dark` scope), with the safeguards                                                                                                                                       |
+| § 06 Pricing      | `#pricing`  | `PlanCards compact` (no capability list; the full one is on `/pricing`)                                                                                                                       |
+| § 07 Questions    | `#faq`      | Sticky heading beside numbered questions (`<details>`)                                                                                                                                        |
+| Closing           |             | `SignOffCard`: the call to action set as the bid file's final sign-off page                                                                                                                   |
+| Footer            |             | Link columns, back to top, oversized wordmark cut by the page edge                                                                                                                            |
 
 **Screenshots** live in `apps/web/public/landing/<feature>-<light|dark>.webp` (1440 px wide) and swap with the theme. They are captured from a demo workspace with the golden extraction fixture by `scripts/capture-landing-screens.mjs`; the corrigendum and copilot answers are example responses rendered by the real components. Recapture after a visible change to those screens.
 
