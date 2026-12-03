@@ -18,6 +18,7 @@ import { LogoMark } from '@/components/layout/Logo.js';
 import { Badge } from '@/components/common/Badge.js';
 import { FEATURES } from '@/components/landing/FeatureShowcase.js';
 import timeline from './timeline.json';
+import script from '../script.json';
 
 /**
  * The pitch video: a hook on ink, the intro, the seven landing tour scenes (recorded clips of the
@@ -320,8 +321,27 @@ const Body: React.FC<{ segment: Segment }> = ({ segment }) => {
   return <Shot id={segment.id} lines={segment.lines} />;
 };
 
-export const Pitch: React.FC = () => (
+/** Frames where the narration speaks, so the music can dip under it. */
+const SPEAKING = timeline.segments.flatMap((s) =>
+  s.lines.map((l) => [s.start + l.from, s.start + l.to] as const),
+);
+
+/** Music level: dips under the voice, fades in at the start and out at the end. */
+const musicVolume = (frame: number) => {
+  const gap = Math.min(
+    ...SPEAKING.map(([a, b]) => (frame < a ? a - frame : frame > b ? frame - b : 0)),
+  );
+  const duck = interpolate(gap, [0, 8], [0.1, 0.24], { extrapolateRight: 'clamp' });
+  const ends = interpolate(frame, [0, 10, timeline.frames - 45, timeline.frames], [0, 1, 1, 0], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+  return duck * ends;
+};
+
+export const Pitch: React.FC<{ music?: string }> = ({ music = script.music.file }) => (
   <AbsoluteFill className="bg-background">
+    <Audio src={staticFile(`music/${music}`)} volume={musicVolume} />
     <TransitionSeries>
       {timeline.segments.flatMap((segment, i) => {
         const next = timeline.segments[i + 1];

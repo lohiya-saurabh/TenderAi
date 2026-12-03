@@ -2,7 +2,7 @@
   "fps": 30,
   "transition": 10,
   "playback": 1.6,
-  "frames": 1132,
+  "frames": 1111,
   "segments": [
     {
       "id": "hook",
@@ -14,19 +14,19 @@
         {
           "text": "Hundreds of pages.",
           "from": 6,
-          "to": 39,
+          "to": 40,
           "audio": "voice/hook-0.wav"
         },
         {
           "text": "One missed clause.",
-          "from": 44,
-          "to": 74,
+          "from": 50,
+          "to": 78,
           "audio": "voice/hook-1.wav"
         },
         {
           "text": "And your bid is out.",
-          "from": 79,
-          "to": 108,
+          "from": 88,
+          "to": 117,
           "audio": "voice/hook-2.wav"
         }
       ]
@@ -35,19 +35,19 @@
       "id": "intro",
       "scene": false,
       "start": 130,
-      "frames": 146,
+      "frames": 144,
       "lead": 6,
       "lines": [
         {
           "text": "Meet TenderPulse.",
           "from": 6,
-          "to": 37,
+          "to": 38,
           "audio": "voice/intro-0.wav"
         },
         {
           "text": "Catch every disqualifying clause, before you submit.",
-          "from": 42,
-          "to": 134,
+          "from": 48,
+          "to": 132,
           "audio": "voice/intro-1.wav"
         }
       ]
@@ -55,14 +55,14 @@
     {
       "id": "extract",
       "scene": true,
-      "start": 266,
-      "frames": 133,
+      "start": 264,
+      "frames": 125,
       "lead": 6,
       "lines": [
         {
           "text": "It reads every page, and quotes every requirement with its page.",
           "from": 6,
-          "to": 121,
+          "to": 113,
           "audio": "voice/extract-0.wav"
         }
       ]
@@ -70,14 +70,14 @@
     {
       "id": "review",
       "scene": true,
-      "start": 389,
-      "frames": 124,
+      "start": 379,
+      "frames": 117,
       "lead": 6,
       "lines": [
         {
           "text": "Check each clause against the source, then confirm it in one click.",
           "from": 6,
-          "to": 112,
+          "to": 105,
           "audio": "voice/review-0.wav"
         }
       ]
@@ -85,20 +85,20 @@
     {
       "id": "conflicts",
       "scene": true,
-      "start": 503,
-      "frames": 124,
+      "start": 486,
+      "frames": 123,
       "lead": 6,
       "lines": [
         {
           "text": "Two documents disagree?",
           "from": 6,
-          "to": 43,
+          "to": 46,
           "audio": "voice/conflicts-0.wav"
         },
         {
           "text": "See both quotes, side by side.",
-          "from": 48,
-          "to": 112,
+          "from": 56,
+          "to": 111,
           "audio": "voice/conflicts-1.wav"
         }
       ]
@@ -106,19 +106,19 @@
     {
       "id": "decision",
       "scene": true,
-      "start": 617,
+      "start": 599,
       "frames": 109,
       "lead": 6,
       "lines": [
         {
           "text": "Get a bid decision you can trace.",
           "from": 6,
-          "to": 57,
+          "to": 53,
           "audio": "voice/decision-0.wav"
         },
         {
           "text": "Your team makes the call.",
-          "from": 62,
+          "from": 63,
           "to": 97,
           "audio": "voice/decision-1.wav"
         }
@@ -127,20 +127,20 @@
     {
       "id": "corrigendum",
       "scene": true,
-      "start": 716,
-      "frames": 92,
+      "start": 698,
+      "frames": 99,
       "lead": 6,
       "lines": [
         {
           "text": "Corrigendum out?",
           "from": 6,
-          "to": 32,
+          "to": 37,
           "audio": "voice/corrigendum-0.wav"
         },
         {
           "text": "See exactly what changed.",
-          "from": 37,
-          "to": 80,
+          "from": 47,
+          "to": 87,
           "audio": "voice/corrigendum-1.wav"
         }
       ]
@@ -148,20 +148,20 @@
     {
       "id": "evidence",
       "scene": true,
-      "start": 798,
-      "frames": 118,
+      "start": 787,
+      "frames": 108,
       "lead": 6,
       "lines": [
         {
           "text": "Company proof, stored once.",
           "from": 6,
-          "to": 61,
+          "to": 49,
           "audio": "voice/evidence-0.wav"
         },
         {
           "text": "Reused on every bid.",
-          "from": 66,
-          "to": 106,
+          "from": 59,
+          "to": 96,
           "audio": "voice/evidence-1.wav"
         }
       ]
@@ -169,25 +169,25 @@
     {
       "id": "chat",
       "scene": true,
-      "start": 906,
+      "start": 885,
       "frames": 131,
       "lead": 6,
       "lines": [
         {
           "text": "Got a question?",
           "from": 6,
-          "to": 31,
+          "to": 30,
           "audio": "voice/chat-0.wav"
         },
         {
           "text": "Ask the tender.",
-          "from": 36,
-          "to": 65,
+          "from": 40,
+          "to": 64,
           "audio": "voice/chat-1.wav"
         },
         {
           "text": "Every answer cites its page.",
-          "from": 70,
+          "from": 74,
           "to": 119,
           "audio": "voice/chat-2.wav"
         }
@@ -196,20 +196,20 @@
     {
       "id": "end",
       "scene": false,
-      "start": 1027,
+      "start": 1006,
       "frames": 105,
       "lead": 6,
       "lines": [
         {
           "text": "TenderPulse.",
           "from": 6,
-          "to": 25,
+          "to": 29,
           "audio": "voice/end-0.wav"
         },
         {
           "text": "Start free today.",
-          "from": 30,
-          "to": 60,
+          "from": 39,
+          "to": 69,
           "audio": "voice/end-1.wav"
         }
       ]

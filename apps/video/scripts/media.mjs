@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 /**
  * Makes the media the Remotion composition plays, from script.json:
- *   1. narration, one trimmed clip per sentence (`uvx edge-tts`) → public/voice/
+ *   1. narration, one trimmed clip per sentence (Kokoro, scripts/kokoro_tts.py) → public/voice/
  *   2. the timeline (segment lengths and spoken lines from the narration) → src/timeline.json
  *   3. two synthesised sound effects (whoosh, pop) → public/sfx/
  *   4. each tour scene recorded from apps/web/film.html → public/clips/<id>.mp4
  *   5. captions, one cue per spoken sentence → apps/web/public/landing/pitch.vtt
- * Needs ffmpeg, uv and the web dev server (BASE_URL, default http://localhost:5173). Scenes are
- * recorded on a virtual clock (Playwright clock for timers, CSS animations paused and stepped one
+ * The music (public/music/, see docs/DESIGN.md) is downloaded once by hand.
+ * Needs ffmpeg, uv, the Kokoro model files and the web dev server (BASE_URL, default
+ * http://localhost:5173). Scenes are recorded on a virtual clock (Playwright clock for timers, CSS animations paused and stepped one
  * frame at a time), so clips do not depend on machine speed. `ONLY=extract` records just that clip.
  */
 import { execFileSync, spawn } from 'node:child_process';
@@ -27,7 +28,7 @@ const MIN = { hook: 140, end: 105 }; // the stamp and the end card hold a little
 const CARDS = new Set(['hook', 'intro', 'end']);
 const PLAYBACK = 1.6; // scene clips play faster than the landing tour (Pitch.tsx reads it)
 
-const { voice, rate, segments } = JSON.parse(readFileSync(join(app, 'script.json'), 'utf8'));
+const { voice, speed, segments } = JSON.parse(readFileSync(join(app, 'script.json'), 'utf8'));
 for (const dir of ['public/voice', 'public/clips', 'public/sfx'])
   mkdirSync(join(app, dir), { recursive: true });
 
@@ -39,7 +40,7 @@ const seconds = (file) =>
 
 // 1–2. Narration and the timeline. Each sentence is spoken separately, trimmed of silence and
 // joined with a short gap, so the pace is ours and every line's timing is known.
-const GAP = 5; // frames between sentences
+const GAP = 10; // frames between sentences (a breath)
 const TRIM =
   'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse';
 let start = 0;
@@ -48,20 +49,14 @@ const timeline = segments.map(({ id, vo }) => {
   const lines = [];
   let at = LEAD;
   sentences.forEach((text, i) => {
-    const [raw, clip, key] = ['mp3', 'wav', 'txt'].map((ext) =>
+    const [raw, clip, key] = ['raw.wav', 'wav', 'txt'].map((ext) =>
       join(app, `public/voice/${id}-${i}.${ext}`),
     );
-    const stamp = `${voice} ${rate} ${text}`;
+    const stamp = `${voice} ${speed} ${text}`;
     if (![clip, key].every(existsSync) || readFileSync(key, 'utf8') !== stamp) {
-      run('uvx', [
-        'edge-tts',
-        '--voice',
-        voice,
-        `--rate=${rate}`,
-        '--text',
-        text,
-        '--write-media',
-        raw,
+      run('uv', [
+        ...['run', '-q', '--no-project', '--with', 'kokoro-onnx', '--with', 'soundfile'],
+        ...['python', join(app, 'scripts/kokoro_tts.py'), voice, String(speed), text, raw],
       ]);
       run('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-af', TRIM, '-ar', '44100', clip]);
       writeFileSync(key, stamp);
