@@ -11,6 +11,12 @@ export default {
       },
     },
     extend: {
+      // Desktop windows too short for a full section at normal padding (e.g. 1280x800).
+      screens: {
+        'lg-short': { raw: '(min-width: 1024px) and (max-height: 860px)' },
+        // Gutters wide enough for the landing page's margin notes (PageSheet).
+        wide: '1400px',
+      },
       // One type scale: 2xs (11px) for dense labels, then Tailwind's xs..4xl. No pixel sizes.
       fontSize: {
         '2xs': ['0.6875rem', { lineHeight: '1rem' }],
@@ -24,17 +30,6 @@ export default {
         primary: {
           DEFAULT: 'hsl(var(--primary))',
           foreground: 'hsl(var(--primary-foreground))',
-          50: '#f2f5ff',
-          100: '#e6eeff',
-          200: '#ccdaff',
-          300: '#93a9ef',
-          400: '#5b78dc',
-          500: '#2549c9',
-          600: '#1a3698',
-          700: '#152c7d',
-          800: '#112361',
-          900: '#0c1946',
-          950: '#070f2b',
         },
         secondary: {
           DEFAULT: 'hsl(var(--secondary))',
@@ -60,12 +55,11 @@ export default {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
-        vermilion: {
-          DEFAULT: 'var(--vermilion)',
-          hover: 'var(--vermilion-hover)',
-          subtle: 'var(--vermilion-subtle)',
-          border: 'var(--vermilion-border)',
-          glow: 'var(--vermilion-subtle)',
+        marker: 'hsl(var(--marker))',
+        'brand-marker': 'hsl(var(--brand-marker))',
+        quote: {
+          DEFAULT: 'hsl(var(--quote-bg))',
+          border: 'hsl(var(--quote-border))',
         },
         success: {
           DEFAULT: 'hsl(var(--success))',
@@ -76,15 +70,33 @@ export default {
           foreground: 'hsl(var(--warning-foreground))',
         },
       },
+      // Sharp corners everywhere (docs/DESIGN.md): every radius step is 0; `rounded-full` stays
+      // for true circles (dots, avatars, spinners, icon discs).
       borderRadius: {
-        lg: 'var(--radius)',
-        md: 'calc(var(--radius) - 2px)',
-        sm: 'calc(var(--radius) - 4px)',
+        none: '0',
+        sm: '0',
+        DEFAULT: '0',
+        md: '0',
+        lg: '0',
+        xl: '0',
+        '2xl': '0',
+        '3xl': '0',
       },
       fontFamily: {
         sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
         mono: ['JetBrains Mono', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
         serif: ['"Source Serif 4"', 'Georgia', 'serif'],
+        // Marketing headlines: the serif at its display optical size (docs/DESIGN.md).
+        display: ['"Source Serif 4"', 'Georgia', 'serif'],
+      },
+      boxShadow: {
+        // Floating layers on marketing pages: a sheet of paper, a pinned note.
+        page: '0 30px 60px -30px hsl(var(--foreground) / 0.25)',
+        pin: '0 12px 30px -18px hsl(var(--foreground) / 0.35)',
+      },
+      transitionTimingFunction: {
+        out: 'var(--ease-out)',
+        'in-out': 'var(--ease-in-out)',
       },
       keyframes: {
         'accordion-down': {

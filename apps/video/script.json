@@ -1,0 +1,53 @@
+{
+  "voice": "af_heart",
+  "speed": 1.05,
+  "music": {
+    "file": "77.mp3",
+    "title": "Running Out of Time",
+    "artist": "Ahjay Stelino",
+    "source": "https://mixkit.co/free-stock-music/tag/corporate/",
+    "license": "Mixkit Stock Music Free License"
+  },
+  "segments": [
+    {
+      "id": "hook",
+      "vo": "Hundreds of pages. One missed clause. And your bid is out."
+    },
+    {
+      "id": "intro",
+      "vo": "Meet TenderPulse. Catch every disqualifying clause, before you submit."
+    },
+    {
+      "id": "extract",
+      "vo": "It reads every page, and quotes every requirement with its page."
+    },
+    {
+      "id": "review",
+      "vo": "Check each clause against the source, then confirm it in one click."
+    },
+    {
+      "id": "conflicts",
+      "vo": "Two documents disagree? See both quotes, side by side."
+    },
+    {
+      "id": "decision",
+      "vo": "Get a bid decision you can trace. Your team makes the call."
+    },
+    {
+      "id": "corrigendum",
+      "vo": "Corrigendum out? See exactly what changed."
+    },
+    {
+      "id": "evidence",
+      "vo": "Company proof, stored once. Reused on every bid."
+    },
+    {
+      "id": "chat",
+      "vo": "Got a question? Ask the tender. Every answer cites its page."
+    },
+    {
+      "id": "end",
+      "vo": "TenderPulse. Start free today."
+    }
+  ]
+}

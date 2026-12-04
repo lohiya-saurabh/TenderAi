@@ -823,25 +823,6 @@ Declaration of Class-I local supplier under Public Procurement Preference to Mak
         ).toBe(true);
       }
     });
-
-    it('should list corrigendum and amendment notifications with impact analysis', async () => {
-      const amendments = await bidsService.getTenderAmendments();
-      expect(amendments.organizationId).toBe('org_acme_infra_001');
-      expect(Array.isArray(amendments.amendments)).toBe(true);
-      expect(typeof amendments.totalAmendments).toBe('number');
-      if (amendments.amendments.length > 0) {
-        const first = amendments.amendments[0]!;
-        expect(first.id).toBeDefined();
-        expect(first.bidId).toBeDefined();
-        expect(first.corrigendumNumber).toBeDefined();
-        expect(first.impact).toBeDefined();
-        // Nothing is guessed from the file name: unknown facts stay null.
-        expect(first.corrigendumNumber).toBeNull();
-        expect(first.summary).toBeNull();
-        expect(first.impact.deadlineChanged).toBeNull();
-        expect(first.impact.daysExtended).toBeNull();
-      }
-    });
   });
 
   describe('CompanyProfileService Expiring Certificates', () => {

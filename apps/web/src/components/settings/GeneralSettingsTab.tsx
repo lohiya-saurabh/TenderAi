@@ -127,7 +127,7 @@ export const GeneralSettingsTab: React.FC<GeneralSettingsTabProps> = ({
             <button
               type="button"
               onClick={() => theme !== 'dark' && toggleTheme()}
-              className={`p-4 rounded-xl border text-left transition-all flex items-start justify-between cursor-pointer ${
+              className={`p-4 rounded-lg border text-left transition-all flex items-start justify-between cursor-pointer ${
                 theme === 'dark'
                   ? 'bg-primary/10 border-primary text-foreground ring-1 ring-primary'
                   : 'bg-card hover:bg-accent/60 border-border text-muted-foreground'
@@ -135,12 +135,11 @@ export const GeneralSettingsTab: React.FC<GeneralSettingsTabProps> = ({
             >
               <div className="space-y-1.5 pr-2">
                 <div className="text-sm font-semibold text-foreground flex items-center gap-2">
-                  <Moon className="h-4 w-4 text-warning" />
-                  <span>Executive dark (default)</span>
+                  <Moon className="h-4 w-4 text-muted-foreground" />
+                  <span>Dark</span>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  Deep zinc canvas with crisp high-contrast cards and surgical terracotta orange
-                  accents.
+                  Ink background with paper text and green accents. Easier on the eyes at night.
                 </p>
               </div>
               {theme === 'dark' && (
@@ -154,7 +153,7 @@ export const GeneralSettingsTab: React.FC<GeneralSettingsTabProps> = ({
             <button
               type="button"
               onClick={() => theme !== 'light' && toggleTheme()}
-              className={`p-4 rounded-xl border text-left transition-all flex items-start justify-between cursor-pointer ${
+              className={`p-4 rounded-lg border text-left transition-all flex items-start justify-between cursor-pointer ${
                 theme === 'light'
                   ? 'bg-primary/10 border-primary text-foreground ring-1 ring-primary'
                   : 'bg-card hover:bg-accent/60 border-border text-muted-foreground'
@@ -162,12 +161,11 @@ export const GeneralSettingsTab: React.FC<GeneralSettingsTabProps> = ({
             >
               <div className="space-y-1.5 pr-2">
                 <div className="text-sm font-semibold text-foreground flex items-center gap-2">
-                  <Sun className="h-4 w-4 text-warning" />
-                  <span>Crisp daylight light</span>
+                  <Sun className="h-4 w-4 text-muted-foreground" />
+                  <span>Light (default)</span>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  Pure white canvas with ink-black typography and hairline zinc dividers for daytime
-                  audits.
+                  Warm paper background with ink text and green accents.
                 </p>
               </div>
               {theme === 'light' && (

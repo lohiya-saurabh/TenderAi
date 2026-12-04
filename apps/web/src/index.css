@@ -3,368 +3,87 @@
 @tailwind utilities;
 
 @layer base {
+  /* Ledger & Marker (docs/DESIGN.md). HSL triplets; both themes use the same names. */
   :root {
-    /* 1. Canvas & Text: Pure Crisp White & Ink-Black */
-    --background: 220 20% 97%;
-    --foreground: 220 17% 10%;
+    /* Paper and ink */
+    --background: 40 25% 97%;
+    --foreground: 165 14% 9%;
+    --card: 40 33% 99%;
+    --card-foreground: 165 14% 9%;
+    --popover: 40 33% 99%;
+    --popover-foreground: 165 14% 9%;
 
-    /* 2. Surfaces & Cards */
-    --card: 0 0% 100%;
-    --card-foreground: 220 17% 10%;
-    --card-muted: 216 16% 95%;
-    --card-hover: 220 20% 98%;
+    /* Registry green: actions, links, focus */
+    --primary: 164 62% 23%;
+    --primary-foreground: 40 33% 98%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 220 17% 10%;
+    --secondary: 40 18% 93%;
+    --secondary-foreground: 165 14% 9%;
+    --muted: 40 18% 93%;
+    --muted-foreground: 30 6% 36%;
+    --accent: 158 30% 92%;
+    --accent-foreground: 164 62% 20%;
 
-    /* 3. Primary Actions: Design blue #2549C9 */
-    --primary: 227 69% 47%;
-    --primary-foreground: 0 0% 98%;
-
-    --secondary: 216 16% 95%;
-    --secondary-foreground: 220 17% 10%;
-
-    --muted: 216 16% 95%;
-    --muted-foreground: 219 11% 40%;
-
-    --accent: 220 100% 95%;
-    --accent-foreground: 226 71% 38%;
-
-    /* 4. Surgical Orange-Red for Flags, Warnings, and Destructive Actions */
+    /* Status (always shown with text) */
     --destructive: 0 70% 37%;
     --destructive-foreground: 0 0% 98%;
-
-    /* Pass / Quantitative Green (Emerald) */
-    --success: 160 84% 25%;
+    --success: 152 70% 24%;
     --success-foreground: 0 0% 98%;
-
-    /* Warning / Flags: Deep Terracotta Orange */
     --warning: 28 90% 30%;
     --warning-foreground: 0 0% 100%;
 
-    --border: 218 17% 91%;
-    --border-strong: 215 18% 82%;
-    --input: 215 18% 82%;
-    --ring: 227 69% 47%;
+    /* Marker: quote highlight only, never a status */
+    --marker: 50 100% 66%;
+    /* The logo's marker band: the same bright yellow in both themes (not redefined in .dark) */
+    --brand-marker: 50 100% 66%;
 
-    --radius: 0.625rem;
+    --border: 38 14% 87%;
+    --input: 36 12% 80%;
+    --ring: 164 62% 23%;
+    --radius: 0;
 
-    /* Swiss Vermilion Signature Brand & Primary Action Tokens */
-    --vermilion: #2549c9;
-    --vermilion-hover: #1a3698;
-    --vermilion-subtle: #e6eeff;
-    --vermilion-border: #b9c8f5;
+    /* Quote blocks (citation pin) */
+    --quote-bg: 44 45% 96%;
+    --quote-border: 40 22% 84%;
 
-    /* Semantic Surface Tokens */
-    --color-surface-bg: #f6f7f9;
-    --color-surface-card: #ffffff;
-    --color-surface-card-hover: #fafbfc;
-    --color-surface-card-subtle: #f1f3f6;
-    --color-surface-elevated: #ffffff;
-    --color-surface-border: #e3e6eb;
-    --color-surface-border-light: #eef0f3;
-    --color-surface-border-subtle: #f6f7f9;
-    --color-surface-text: #16191f;
-    --color-surface-muted: #5b6372;
-    --color-surface-subtle: #8a93a3;
-    --color-surface-input: #ffffff;
-
-    --text-heading: #16191f;
-    --text-body: #2b313c;
-    --text-muted: #5b6372;
-
-    --btn-primary-bg: #2549c9;
-    --btn-primary-text: #ffffff;
-    --btn-primary-hover: #1a3698;
-
-    /* Emerald Green for Positive Health, Passed Criteria & High Confidence Data */
-    --status-emerald-bg: #ecfdf5;
-    --status-emerald-text: #047857;
-    --status-emerald-border: #a7f3d0;
-    --emerald-dot: #10b981;
-
-    --status-pass-bg: #e6eeff;
-    --status-pass-text: #1c3da8;
-    --status-pass-border: #b9c8f5;
-    --status-pass-icon: #1c3da8;
-
-    /* Surgical Orange-Red Tiers for Flags & High-Risk Liability */
-    --status-amber-bg: #fff7d6;
-    --status-amber-text: #6e4b00;
-    --status-amber-border: #ebd27a;
-
-    --status-flag-bg: #fdecec;
-    --status-flag-text: #9f1c1c;
-    --status-flag-border: #f4baba;
-
-    --status-fail-bg: #fdecec;
-    --status-fail-text: #9f1c1c;
-    --status-fail-border: #f4baba;
-    --status-fail-icon: #9f1c1c;
-
-    --status-missing-bg: #fff1e0;
-    --status-missing-text: #8a4200;
-    --status-missing-border: #f3c48b;
-    --status-missing-icon: #8a4200;
-
-    --status-review-bg: #fff1e0;
-    --status-review-text: #8a4200;
-    --status-review-border: #f3c48b;
-    --status-review-icon: #8a4200;
-
-    --status-na-bg: #eef0f3;
-    --status-na-text: #3d4452;
-    --status-na-border: #e3e6eb;
-    --status-na-icon: #5b6372;
-
-    --color-status-ready: #1c3da8;
-    --color-status-flagged: #9f1c1c;
-    --color-status-pending: #8a4200;
-    --color-status-waived: #5b6372;
-    --color-status-processing: #8a4200;
-    --color-status-draft: #5b6372;
-    --color-status-queued: #8a4200;
-    --color-status-finalized: #0b5f58;
-    --color-status-failed: #9f1c1c;
-
-    --color-danger: #9f1c1c;
-    --color-danger-bg: #fdecec;
-    --color-danger-border: #f4baba;
-
-    --color-success: #047857;
-    --color-success-bg: #ecfdf5;
-    --color-success-border: #a7f3d0;
-
-    --color-warning: #8a4200;
-    --color-warning-bg: #fff1e0;
-    --color-warning-border: #f3c48b;
-
-    --color-info: #1c3da8;
-    --color-info-bg: #e6eeff;
-    --color-info-border: #b9c8f5;
-
-    --card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
-
-    /* 4px Modular Spacing Scale */
-    --space-0-5: 0.125rem;
-    --space-1: 0.25rem;
-    --space-1-5: 0.375rem;
-    --space-2: 0.5rem;
-    --space-2-5: 0.625rem;
-    --space-3: 0.75rem;
-    --space-4: 1rem;
-    --space-5: 1.25rem;
-    --space-6: 1.5rem;
-    --space-8: 2rem;
-    --space-10: 2.5rem;
-    --space-12: 3rem;
-    --space-16: 4rem;
-
-    --text-2xs: 0.6875rem;
-    --text-xs: 0.75rem;
-    --text-sm: 0.875rem;
-    --text-base: 1rem;
-    --text-lg: 1.125rem;
-    --text-xl: 1.25rem;
-    --text-2xl: 1.5rem;
-    --text-3xl: 1.875rem;
-    --text-4xl: 2.25rem;
-
-    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    --font-mono: 'JetBrains Mono', Menlo, Monaco, Consolas, monospace;
-    --font-regular: 400;
-    --font-medium: 500;
-    --font-semibold: 600;
-    --font-bold: 700;
-
-    --leading-none: 1;
-    --leading-tight: 1.25;
-    --leading-normal: 1.5;
-    --leading-relaxed: 1.75;
-
-    --radius-sm: 0.375rem;
-    --radius-md: 0.5rem;
-    --radius-lg: 0.75rem;
-    --radius-xl: 1rem;
-    --radius-full: 9999px;
-
-    --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
-    --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
-    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
-    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.09), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
-
-    --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
-    --transition-normal: 250ms cubic-bezier(0.4, 0, 0.2, 1);
-    --transition-slow: 350ms cubic-bezier(0.4, 0, 0.2, 1);
-
-    --z-index-dropdown: 50;
-    --z-index-sticky: 100;
-    --z-index-fixed: 200;
-    --z-index-drawer: 300;
-    --z-index-modal: 400;
-    --z-index-popover: 500;
-    --z-index-tooltip: 600;
-
-    --sidebar-width: 260px;
-    --sidebar-collapsed-width: 68px;
-    --header-height: 52px;
-    --content-max-width: 1360px;
-
-    /* Design chip tones (clause review UI) */
-    --tone-amend-bg: #e2f4f1;
-    --tone-amend-text: #0b5f58;
-    --tone-fix-bg: #f1e9ff;
-    --tone-fix-text: #5a2cb0;
-    --quote-bg: #fbfaf6;
-    --quote-border: #e7e2d3;
-    --font-serif: 'Source Serif 4', Georgia, serif;
+    /* Motion (docs/DESIGN.md: transform and opacity only) */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   }
 
   .dark {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
+    --background: 165 12% 6%;
+    --foreground: 40 22% 93%;
+    --card: 165 10% 9%;
+    --card-foreground: 40 22% 93%;
+    --popover: 165 10% 10%;
+    --popover-foreground: 40 22% 93%;
 
-    --card: 240 6% 7%;
-    --card-foreground: 0 0% 98%;
-    --card-muted: 240 4% 10%;
-    --card-hover: 240 4% 13%;
+    --primary: 158 48% 52%;
+    --primary-foreground: 165 20% 6%;
 
-    --popover: 240 6% 7%;
-    --popover-foreground: 0 0% 98%;
+    --secondary: 165 8% 14%;
+    --secondary-foreground: 40 22% 93%;
+    --muted: 165 8% 14%;
+    --muted-foreground: 40 8% 66%;
+    --accent: 160 22% 16%;
+    --accent-foreground: 158 48% 72%;
 
-    --primary: 226 80% 72%;
-    --primary-foreground: 220 17% 10%;
+    --destructive: 0 80% 68%;
+    --destructive-foreground: 165 20% 6%;
+    --success: 152 52% 50%;
+    --success-foreground: 165 20% 6%;
+    --warning: 34 90% 58%;
+    --warning-foreground: 165 20% 6%;
 
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
+    --marker: 42 62% 38%;
 
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
+    --border: 165 7% 18%;
+    --input: 165 7% 24%;
+    --ring: 158 48% 52%;
 
-    --accent: 240 3.7% 15.9%;
-    --accent-foreground: 0 0% 98%;
-
-    --destructive: 8 85% 67%;
-    --destructive-foreground: 240 10% 3.9%;
-
-    /* Pass / Quantitative Green (Emerald) */
-    --success: 158 64% 52%;
-    --success-foreground: 240 10% 3.9%;
-
-    /* Warning / Flags: Deep Terracotta Orange */
-    --warning: 24 95% 53%;
-    --warning-foreground: 0 0% 100%;
-
-    --border: 240 4% 16%;
-    --border-strong: 240 5% 26%;
-    --input: 240 4% 16%;
-    --ring: 226 80% 72%;
-
-    /* Swiss Vermilion Signature Brand & Primary Action Tokens */
-    --vermilion: #7d98f0;
-    --vermilion-hover: #a3b6f5;
-    --vermilion-subtle: rgba(125, 152, 240, 0.15);
-    --vermilion-border: rgba(125, 152, 240, 0.35);
-
-    --color-surface-bg: #09090b;
-    --color-surface-card: #121215;
-    --color-surface-card-hover: #18181b;
-    --color-surface-card-subtle: #18181b;
-    --color-surface-elevated: #18181b;
-    --color-surface-border: #27272a;
-    --color-surface-border-light: #3f3f46;
-    --color-surface-border-subtle: #18181b;
-    --color-surface-text: #ffffff;
-    --color-surface-muted: #a1a1aa;
-    --color-surface-subtle: #71717a;
-    --color-surface-input: #18181b;
-
-    --text-heading: #ffffff;
-    --text-body: #e4e4e7;
-    --text-muted: #a1a1aa;
-
-    --btn-primary-bg: #3a5fe0;
-    --btn-primary-text: #ffffff;
-    --btn-primary-hover: #5b78dc;
-
-    /* Emerald Green for Positive Health, Passed Criteria & High Confidence Data */
-    --status-emerald-bg: rgba(6, 78, 59, 0.25);
-    --status-emerald-text: #34d399;
-    --status-emerald-border: rgba(52, 211, 153, 0.3);
-    --emerald-dot: #34d399;
-
-    --status-pass-bg: rgba(6, 78, 59, 0.25);
-    --status-pass-text: #34d399;
-    --status-pass-border: rgba(52, 211, 153, 0.3);
-    --status-pass-icon: #34d399;
-
-    --status-amber-bg: rgba(194, 65, 12, 0.15);
-    --status-amber-text: #fb923c;
-    --status-amber-border: rgba(251, 146, 60, 0.3);
-
-    --status-flag-bg: rgba(240, 68, 28, 0.15);
-    --status-flag-text: #f0441c;
-    --status-flag-border: rgba(240, 68, 28, 0.35);
-
-    --status-fail-bg: rgba(240, 68, 28, 0.15);
-    --status-fail-text: #f0441c;
-    --status-fail-border: rgba(240, 68, 28, 0.35);
-    --status-fail-icon: #f0441c;
-
-    --status-missing-bg: rgba(234, 88, 12, 0.15);
-    --status-missing-text: #fdba74;
-    --status-missing-border: rgba(253, 186, 116, 0.3);
-    --status-missing-icon: #fdba74;
-
-    --status-review-bg: rgba(194, 65, 12, 0.15);
-    --status-review-text: #fb923c;
-    --status-review-border: rgba(251, 146, 60, 0.3);
-    --status-review-icon: #fb923c;
-
-    --status-na-bg: #18181b;
-    --status-na-text: #a1a1aa;
-    --status-na-border: #27272a;
-    --status-na-icon: #71717a;
-
-    --color-status-ready: #34d399;
-    --color-status-flagged: #f0441c;
-    --color-status-pending: #fdba74;
-    --color-status-waived: #a1a1aa;
-    --color-status-processing: #fdba74;
-    --color-status-draft: #71717a;
-    --color-status-queued: #fb923c;
-    --color-status-finalized: #34d399;
-    --color-status-failed: #f0441c;
-
-    --color-danger: #f0441c;
-    --color-danger-bg: rgba(240, 68, 28, 0.15);
-    --color-danger-border: rgba(240, 68, 28, 0.35);
-
-    --color-success: #34d399;
-    --color-success-bg: rgba(6, 78, 59, 0.25);
-    --color-success-border: rgba(52, 211, 153, 0.3);
-
-    --color-warning: #fb923c;
-    --color-warning-bg: rgba(194, 65, 12, 0.15);
-    --color-warning-border: rgba(251, 146, 60, 0.3);
-
-    --color-info: #ffffff;
-    --color-info-bg: #18181b;
-    --color-info-border: #27272a;
-    --tone-amend-bg: rgba(11, 95, 88, 0.25);
-    --tone-amend-text: #6fd3c7;
-    --tone-fix-bg: rgba(90, 44, 176, 0.25);
-    --tone-fix-text: #c4a8f5;
-    --quote-bg: #17181c;
-    --quote-border: #2c2e35;
-
-    --card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.2);
-    --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
-    --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 1px 2px -1px rgba(0, 0, 0, 0.3);
-    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.35), 0 2px 4px -2px rgba(0, 0, 0, 0.35);
-    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -4px rgba(0, 0, 0, 0.4);
-    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+    --quote-bg: 165 9% 11%;
+    --quote-border: 165 7% 22%;
   }
 }
 
@@ -389,6 +108,8 @@ body {
     'Segoe UI',
     Roboto,
     sans-serif;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
   margin: 0;
 }
 
@@ -413,6 +134,26 @@ select {
 select option {
   background-color: hsl(var(--card));
   color: hsl(var(--card-foreground));
+}
+
+/* One chevron for every native select, drawn from the tokens (two gradient halves of a "v"),
+   and the OS option list in the page's theme. The selector outranks spacing utilities so the
+   text never runs under the chevron. */
+select:not([multiple]) {
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, hsl(var(--muted-foreground)) 50%),
+    linear-gradient(135deg, hsl(var(--muted-foreground)) 50%, transparent 50%);
+  background-position:
+    calc(100% - 0.875rem) 55%,
+    calc(100% - 0.625rem) 55%;
+  background-size: 0.25rem 0.25rem;
+  background-repeat: no-repeat;
+  padding-right: 1.75rem;
+  color-scheme: light;
+}
+.dark select:not([multiple]) {
+  color-scheme: dark;
 }
 
 /* Calendar and picker indicators in dark mode */
@@ -473,26 +214,6 @@ nav::-webkit-scrollbar,
   height: 0;
 }
 
-/* Swiss Vermilion & Emerald Utility Helpers */
-.bg-vermilion {
-  background-color: var(--vermilion);
-}
-.text-vermilion {
-  color: var(--vermilion);
-}
-.border-vermilion {
-  border-color: var(--vermilion);
-}
-.border-l-vermilion {
-  border-left-color: var(--vermilion);
-}
-.bg-vermilion-subtle {
-  background-color: var(--vermilion-subtle);
-}
-.border-vermilion-border {
-  border-color: var(--vermilion-border);
-}
-
 /* Custom scrollbar utility for compliance table */
 .scrollbar-thin {
   scrollbar-width: thin;
@@ -516,4 +237,260 @@ nav::-webkit-scrollbar,
 
 .scrollbar-thin::-webkit-scrollbar-thumb:hover {
   background-color: hsl(var(--muted-foreground) / 0.5);
+}
+
+/* Landing motion (docs/DESIGN.md): transform and opacity only, once, static when reduced. */
+@keyframes tp-marker-sweep {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes tp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.tp-marker {
+  transform-origin: left center;
+  animation: tp-marker-sweep 700ms var(--ease-out) both;
+}
+.tp-pin,
+.tp-rise {
+  animation: tp-rise 500ms var(--ease-out) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tp-marker,
+  .tp-pin,
+  .tp-rise {
+    animation: none;
+  }
+}
+
+/* Landing page motion (docs/DESIGN.md "Motion"). useReveal sets data-shown once per section. */
+.tp-reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 500ms var(--ease-out),
+    transform 500ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+[data-shown].tp-reveal,
+[data-shown] .tp-reveal {
+  opacity: 1;
+  transform: none;
+}
+
+/* Headlines rise word by word out of a clipped line. */
+.tp-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0 0.08em 0.14em;
+  margin: 0 -0.08em -0.14em;
+}
+.tp-word > span {
+  display: inline-block;
+}
+.tp-words .tp-word > span {
+  transform: translateY(110%);
+  transition: transform 750ms var(--ease-out);
+  transition-delay: calc(var(--w, 0) * 40ms + 60ms);
+}
+[data-shown] .tp-words .tp-word > span {
+  transform: none;
+}
+.tp-words-now .tp-word > span {
+  animation: tp-word-up 850ms var(--ease-out) both;
+  animation-delay: calc(var(--w, 0) * 55ms + 100ms);
+}
+@keyframes tp-word-up {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* Marker sweep on a revealed headline. */
+.tp-mark-reveal {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 700ms var(--ease-out) 650ms;
+}
+[data-shown] .tp-mark-reveal {
+  transform: none;
+}
+
+/* Rules that draw themselves. */
+.tp-draw-x,
+.tp-draw-y {
+  transition: transform 900ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 90ms + 150ms);
+}
+.tp-draw-x {
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.tp-draw-y {
+  transform: scaleY(0);
+  transform-origin: center top;
+}
+[data-shown] .tp-draw-x,
+[data-shown] .tp-draw-y {
+  transform: none;
+}
+
+/* Arrow that slides in after its row. */
+.tp-nudge {
+  opacity: 0;
+  transform: translateX(-8px);
+  transition:
+    opacity 400ms var(--ease-out),
+    transform 400ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 80ms + 250ms);
+}
+[data-shown] .tp-nudge {
+  opacity: 1;
+  transform: none;
+}
+
+/* Hero: the page tilts up into place, a reading line sweeps down it. */
+.tp-page-in {
+  animation: tp-page-in 1000ms var(--ease-out) both;
+  animation-delay: 200ms;
+  transform-origin: 50% 100%;
+}
+@keyframes tp-page-in {
+  from {
+    opacity: 0;
+    transform: perspective(1400px) rotateX(12deg) translateY(32px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.tp-scan {
+  animation: tp-scan 2600ms cubic-bezier(0.45, 0, 0.55, 1) 500ms both;
+}
+@keyframes tp-scan {
+  from {
+    transform: translateY(-100%);
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}
+.tp-tilt {
+  transform: perspective(1400px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 600ms var(--ease-out);
+}
+
+/* Product tour: the new screen settles in. */
+.tp-swap {
+  animation: tp-swap 450ms var(--ease-out) both;
+}
+@keyframes tp-swap {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Product frames straighten up as they scroll into view (where supported). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .tp-frame {
+      animation: tp-frame linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+      transform-origin: 50% 0;
+    }
+  }
+}
+@keyframes tp-frame {
+  from {
+    opacity: 0.5;
+    transform: perspective(1600px) rotateX(16deg) scale(0.92) translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Marked-up pages (PageSheet.tsx): the folded top-right corner of a sheet, over the page colour. */
+.tp-sheet-fold {
+  background: linear-gradient(
+    to bottom left,
+    hsl(var(--background)) calc(50% - 0.5px),
+    hsl(var(--border)) 50%,
+    hsl(var(--muted)) calc(50% + 0.5px)
+  );
+}
+
+/* FAQ answer fades in when opened. */
+.tp-faq[open] > p {
+  animation: tp-rise 350ms var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-reveal,
+  .tp-nudge {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .tp-words .tp-word > span,
+  .tp-mark-reveal,
+  .tp-draw-x,
+  .tp-draw-y,
+  .tp-tilt {
+    transform: none;
+    transition: none;
+  }
+  .tp-words-now .tp-word > span,
+  .tp-page-in,
+  .tp-swap,
+  .tp-faq[open] > p {
+    animation: none;
+  }
+  .tp-scan {
+    display: none;
+  }
+}
+
+/* Closing card: the signature draws itself once the section is revealed. */
+.tp-sign path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1600ms cubic-bezier(0.45, 0, 0.55, 1) 900ms;
+}
+[data-shown] .tp-sign path {
+  stroke-dashoffset: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tp-sign path {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
 }

@@ -139,11 +139,11 @@ const ConflictCard: React.FC<{
         {c.values.map((v) => (
           <div
             key={v.clauseId}
-            className={`flex flex-col gap-2 rounded-md border p-3 ${c.chosenClauseId === v.clauseId ? 'border-foreground' : 'border-border'} ${c.chosenClauseId && c.chosenClauseId !== v.clauseId ? 'opacity-60' : ''}`}
+            className={`flex flex-col gap-2 rounded-md border p-3 ${c.chosenClauseId === v.clauseId ? 'border-foreground' : 'border-border'}`}
           >
             <div className="flex items-baseline justify-between gap-2">
               <strong
-                className={`text-lg tabular-nums ${c.chosenClauseId && c.chosenClauseId !== v.clauseId ? 'line-through' : ''}`}
+                className={`text-lg tabular-nums ${c.chosenClauseId && c.chosenClauseId !== v.clauseId ? 'text-muted-foreground line-through' : ''}`}
               >
                 {v.display}
               </strong>
@@ -154,7 +154,9 @@ const ConflictCard: React.FC<{
                 {v.clauseRef ?? 'No clause no.'} · p.{v.page}
               </Link>
             </div>
-            <blockquote className="m-0 rounded-lg border border-[var(--quote-border)] bg-[var(--quote-bg)] px-[11px] py-[9px] font-serif text-sm leading-[1.5] text-foreground">
+            <blockquote
+              className={`m-0 rounded-lg border border-quote-border bg-quote px-[11px] py-[9px] font-serif text-sm leading-[1.5] ${c.chosenClauseId && c.chosenClauseId !== v.clauseId ? 'text-muted-foreground' : 'text-foreground'}`}
+            >
               {v.quote}
             </blockquote>
             {canReview && open && (

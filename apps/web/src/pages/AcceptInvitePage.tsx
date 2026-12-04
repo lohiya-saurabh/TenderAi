@@ -4,6 +4,7 @@ import { useAuth } from '@/auth/useAuth.js';
 import { Button } from '@/components/ui/button.js';
 import { Input } from '@/components/ui/input.js';
 import { Label } from '@/components/ui/label.js';
+import { AuthLayout } from '@/components/layout/AuthLayout.js';
 import { ErrorBanner } from '@/components/common/ErrorBanner.js';
 
 /** A one-time invite link: the invited member sets their own password and is signed in. */
@@ -39,62 +40,48 @@ export const AcceptInvitePage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col justify-center py-12 px-4">
-      <div className="mx-auto w-full max-w-md space-y-6">
-        <div className="text-center space-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Join your team on TenderPulse AI
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Choose a password to finish setting up your account.
-          </p>
-        </div>
-        {!token ? (
-          <ErrorBanner message="This invite link is incomplete. Ask your workspace admin for a new one." />
-        ) : (
-          <form
-            onSubmit={handleSubmit}
-            className="space-y-4 rounded-lg border border-border bg-card p-6"
-          >
-            {error && <ErrorBanner message={error} />}
-            <div className="space-y-1.5">
-              <Label htmlFor="invite-password">Password</Label>
-              <Input
-                id="invite-password"
-                type="password"
-                autoComplete="new-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                disabled={isSubmitting}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="invite-confirm">Confirm password</Label>
-              <Input
-                id="invite-confirm"
-                type="password"
-                autoComplete="new-password"
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                disabled={isSubmitting}
-              />
-            </div>
-            <Button
-              type="submit"
-              className="w-full"
-              disabled={isSubmitting || !password || !confirm}
-            >
-              {isSubmitting ? 'Setting up…' : 'Set password and sign in'}
-            </Button>
-          </form>
-        )}
-        <p className="text-center text-sm text-muted-foreground">
-          Already have an account?{' '}
-          <Link to="/login" className="text-primary hover:underline">
-            Sign in
-          </Link>
-        </p>
-      </div>
-    </div>
+    <AuthLayout
+      title="Join your team on TenderPulse"
+      description="Choose a password to finish setting up your account."
+    >
+      {!token ? (
+        <ErrorBanner message="This invite link is incomplete. Ask your workspace admin for a new one." />
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {error && <ErrorBanner message={error} />}
+          <div className="space-y-1.5">
+            <Label htmlFor="invite-password">Password</Label>
+            <Input
+              id="invite-password"
+              type="password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              disabled={isSubmitting}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="invite-confirm">Confirm password</Label>
+            <Input
+              id="invite-confirm"
+              type="password"
+              autoComplete="new-password"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              disabled={isSubmitting}
+            />
+          </div>
+          <Button type="submit" className="w-full" disabled={isSubmitting || !password || !confirm}>
+            {isSubmitting ? 'Setting up…' : 'Set password and sign in'}
+          </Button>
+        </form>
+      )}
+      <p className="m-0 border-t border-border pt-6 text-sm text-muted-foreground">
+        Already have an account?{' '}
+        <Link to="/login" className="font-medium text-primary hover:underline">
+          Sign in
+        </Link>
+      </p>
+    </AuthLayout>
   );
 };

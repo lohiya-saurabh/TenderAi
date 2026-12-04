@@ -65,7 +65,7 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, ...props }) => (
     <DialogFrame
       onClose={onClose}
       {...props}
-      className="left-1/2 top-1/2 max-h-[90vh] w-[calc(100%-2rem)] max-w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-xl data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+      className="left-1/2 top-1/2 max-h-[90vh] w-[calc(100%-2rem)] max-w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-lg data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
     />
   </DialogPrimitive.Root>
 );

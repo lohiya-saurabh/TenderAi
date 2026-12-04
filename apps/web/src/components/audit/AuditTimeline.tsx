@@ -45,7 +45,7 @@ export const AuditTimeline: React.FC<AuditTimelineProps> = ({ events }) => {
       {events.map((event) => {
         const fields = event.payload ? payloadFields(event.payload) : [];
         return (
-          <li key={event.id} className="rounded-xl border border-border bg-card p-4">
+          <li key={event.id} className="rounded-lg border border-border bg-card p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
               <h3 className="text-sm font-semibold text-foreground">{words(event.eventType)}</h3>
               <time className="text-xs text-muted-foreground" dateTime={event.timestamp}>

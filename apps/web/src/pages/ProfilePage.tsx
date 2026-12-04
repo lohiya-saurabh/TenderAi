@@ -171,7 +171,7 @@ export const ProfilePage: React.FC = () => {
       />
 
       {/* 2. Tenant Workspace Profile Banner */}
-      <div className="p-4 sm:p-5 rounded-lg bg-card border border-border/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 rounded-lg bg-card border border-border/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start sm:items-center gap-3.5">
           <div className="h-10 w-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0 text-primary">
             <Building2 className="h-5 w-5" />
@@ -274,7 +274,7 @@ export const ProfilePage: React.FC = () => {
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="flex items-center gap-4">
-            <Avatar className="h-16 w-16 border-2 border-border shadow-xs">
+            <Avatar className="h-16 w-16 border-2 border-border">
               <AvatarFallback className="text-lg font-bold bg-primary text-primary-foreground">
                 {initials}
               </AvatarFallback>

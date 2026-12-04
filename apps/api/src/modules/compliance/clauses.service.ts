@@ -85,10 +85,11 @@ export class ClausesService {
     conflicts: Conflict[];
     docs: schema.TenderDocument[];
   }> {
-    const [rows, conflictRows, docs] = await Promise.all([
+    const [rows, conflictRows, docs, amended] = await Promise.all([
       this.repo.listClauses(bidId, orgId),
       this.repo.listConflicts(bidId, orgId),
       this.repo.listDocuments(bidId, orgId),
+      this.repo.listAmendedClauseIds(bidId, orgId),
     ]);
     const conflicts = conflictRows.map((c) => this.toConflict(c));
     const byClause = new Map<string, Conflict[]>();
@@ -103,6 +104,7 @@ export class ClausesService {
           row,
           linked.map((c) => c.id),
           linked.some((c) => c.resolution === 'UNRESOLVED'),
+          amended.has(row.id),
         );
       })
       .sort(compareDocOrder(docRank));

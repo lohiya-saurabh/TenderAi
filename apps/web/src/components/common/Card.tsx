@@ -10,8 +10,8 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const VARIANT: Record<CardVariant, string> = {
-  default: 'bg-card shadow-sm',
-  interactive: 'bg-card shadow-sm cursor-pointer transition-colors hover:border-primary/40',
+  default: 'bg-card',
+  interactive: 'bg-card cursor-pointer transition-colors duration-150 hover:border-foreground/25',
   bordered: 'bg-card',
   flat: 'bg-card border-transparent',
   subtle: 'bg-muted/40',
@@ -27,7 +27,7 @@ export const Card: React.FC<CardProps> = ({
 }) => (
   <div
     className={cn(
-      'rounded-xl border border-border text-card-foreground',
+      'rounded-lg border border-border text-card-foreground',
       VARIANT[variant],
       PADDING[padding],
       className,

@@ -32,14 +32,14 @@ export const DashboardKpiStrip: React.FC<DashboardKpiStripProps> = ({ bids }) =>
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       {/* 1. Active Pipeline Count */}
-      <div className="p-5 border border-border rounded-lg bg-card shadow-xs transition-colors">
+      <div className="rounded-lg border border-border bg-card p-5">
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-medium text-muted-foreground">Active bids</span>
           <span className="text-muted-foreground">
             <TendersIcon size={15} />
           </span>
         </div>
-        <div className="text-2xl font-semibold tabular-nums text-foreground">
+        <div className="text-3xl font-semibold tracking-tight tabular-nums text-foreground">
           {activeBids.length}
         </div>
         <div className="text-xs font-medium text-foreground/80 flex items-center gap-1.5 mt-2">
@@ -59,7 +59,7 @@ export const DashboardKpiStrip: React.FC<DashboardKpiStripProps> = ({ bids }) =>
       </div>
 
       {/* 2. Total Contract Value */}
-      <div className="p-5 border border-border rounded-lg bg-card shadow-xs transition-colors">
+      <div className="rounded-lg border border-border bg-card p-5">
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-medium text-muted-foreground">Contract value</span>
           <span className="text-primary dark:text-primary">
@@ -67,7 +67,7 @@ export const DashboardKpiStrip: React.FC<DashboardKpiStripProps> = ({ bids }) =>
           </span>
         </div>
         <div
-          className="text-2xl font-semibold tabular-nums text-foreground"
+          className="text-3xl font-semibold tracking-tight tabular-nums text-foreground"
           title={formatCurrency(totalValue)}
         >
           {formatCompactINR(totalValue)}
@@ -81,7 +81,7 @@ export const DashboardKpiStrip: React.FC<DashboardKpiStripProps> = ({ bids }) =>
       </div>
 
       {/* 3. Statutory Evidence Status */}
-      <div className="p-5 border border-border rounded-lg bg-card shadow-xs transition-colors">
+      <div className="rounded-lg border border-border bg-card p-5">
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-medium text-muted-foreground">Evidence status</span>
           <span
@@ -96,15 +96,7 @@ export const DashboardKpiStrip: React.FC<DashboardKpiStripProps> = ({ bids }) =>
             <AlertCircleIcon size={15} />
           </span>
         </div>
-        <div
-          className={`text-2xl font-semibold tabular-nums ${
-            totalFlagged > 0
-              ? 'text-destructive dark:text-destructive'
-              : isAnyVerified
-                ? 'text-primary dark:text-primary'
-                : 'text-warning dark:text-warning'
-          }`}
-        >
+        <div className="text-3xl font-semibold tracking-tight tabular-nums text-foreground">
           {totalFlagged > 0 ? `${totalFlagged} flagged` : isAnyVerified ? 'Verified' : 'Pending'}
         </div>
         <div className="text-xs font-medium text-foreground/80 flex items-center gap-1.5 mt-2">
@@ -136,7 +128,7 @@ export const DashboardKpiStrip: React.FC<DashboardKpiStripProps> = ({ bids }) =>
       </div>
 
       {/* 4. Submission Deadlines / Recommendation */}
-      <div className="p-5 border border-border rounded-lg bg-card shadow-xs transition-colors">
+      <div className="rounded-lg border border-border bg-card p-5">
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-medium text-muted-foreground">
             {urgentDeadlines.length > 0 ? 'Closing soon' : 'Ready for review'}
@@ -153,15 +145,7 @@ export const DashboardKpiStrip: React.FC<DashboardKpiStripProps> = ({ bids }) =>
             <WarningIcon size={15} />
           </span>
         </div>
-        <div
-          className={`text-2xl font-semibold tabular-nums ${
-            urgentDeadlines.length > 0
-              ? 'text-destructive dark:text-destructive'
-              : reviewReadyCount > 0
-                ? 'text-primary dark:text-primary'
-                : 'text-muted-foreground'
-          }`}
-        >
+        <div className="text-3xl font-semibold tracking-tight tabular-nums text-foreground">
           {urgentDeadlines.length > 0
             ? `${urgentDeadlines.length} closing soon`
             : activeBids.length === 0

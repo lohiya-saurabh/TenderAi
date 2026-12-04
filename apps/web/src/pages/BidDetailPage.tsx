@@ -40,6 +40,7 @@ import {
   KeyFacts,
   MoneyAtStake,
 } from '@/components/bid/overview/BidOverview.js';
+import { CorrigendumChanges } from '@/components/bid/overview/CorrigendumChanges.js';
 import { useSetBidBreadcrumbTitle } from '@/components/layout/BreadcrumbTitle.js';
 
 /**
@@ -416,6 +417,13 @@ export const BidDetailPage: React.FC = () => {
       </div>
 
       {summary && <DeadlineTimeline bidId={bidId} summary={summary} />}
+      {bid.documents.some((d) => d.documentType === 'CORRIGENDUM') && (
+        <CorrigendumChanges
+          bidId={bidId}
+          canCompare={canUploadDoc}
+          onReevaluate={handleReevaluate}
+        />
+      )}
       {summaryError && !summary && (
         <ErrorBanner message={`Clause summary unavailable: ${summaryError.message}`} />
       )}

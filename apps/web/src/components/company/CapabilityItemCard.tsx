@@ -36,7 +36,7 @@ export const CapabilityItemCard: React.FC<CapabilityItemCardProps> = ({
   const daysRemaining = getDaysUntilExpiry(expiryDate);
 
   return (
-    <div className="bg-card border border-border rounded-xl p-5 shadow-xs flex flex-col gap-4 transition-colors">
+    <div className="bg-card border border-border rounded-lg p-5 flex flex-col gap-4 transition-colors">
       {/* Top Header */}
       <div className="flex justify-between items-start flex-wrap gap-2">
         <div className="flex items-center gap-2.5 flex-wrap">

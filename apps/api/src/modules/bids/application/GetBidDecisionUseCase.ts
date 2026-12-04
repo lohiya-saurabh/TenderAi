@@ -128,8 +128,11 @@ export class GetBidDecisionUseCase {
       );
     }
 
-    // 1. Requirements from the stored compliance matrix
-    const complianceItems = await this.queries.listComplianceItemsByBid(bidId, orgId);
+    // 1. Requirements from the stored compliance matrix, without clauses a corrigendum deleted
+    const deleted = await this.queries.listClauseIdsDeletedByCorrigendum(bidId, orgId);
+    const complianceItems = (await this.queries.listComplianceItemsByBid(bidId, orgId)).filter(
+      (item) => !deleted.has(item.id),
+    );
     const requirements = toRequirementCandidates(
       // JSONB columns (executionRules, provenance) are stored as
       // parsed objects by PGlite; cast to the structural source shape.

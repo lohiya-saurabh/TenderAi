@@ -5,3 +5,4 @@ export * from './events.js';
 export * from './chat.js';
 
 export * from './clause.js';
+export * from './corrigendum.js';

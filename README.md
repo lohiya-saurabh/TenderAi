@@ -62,6 +62,7 @@ npm run type-check && npm run lint && npm test
 apps/api/          NestJS API
 apps/ai/           FastAPI AI worker
 apps/web/          React SPA
+apps/video/        Remotion pitch video (landing page)
 packages/          shared-types (clause contract), ui, config
 infrastructure/    Terraform (AWS environments and modules, gcp-local)
 scripts/           dev runner, DB tools, setup helpers
