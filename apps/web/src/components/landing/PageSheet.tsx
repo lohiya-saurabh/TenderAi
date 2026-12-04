@@ -5,7 +5,7 @@ export interface SheetProps {
   page: number;
   /** Section number, marked in the left margin. */
   mark?: string;
-  /** Line numbers down the left margin (default on); off for sections dense with content. */
+  /** Line numbers and the margin rule down the left margin (default on). */
   lines?: boolean;
   /** A reviewer's note in the right margin, with the page it points to. */
   note?: { text: string; pageRef: string; highlight?: boolean; circled?: string };
@@ -58,10 +58,12 @@ export const PageSheet: React.FC<SheetProps> = ({ page, mark, lines = true, note
     </div>
 
     {/* Left margin: line numbers, the section mark, the margin rule. */}
-    <span
-      className="absolute inset-y-0 w-px bg-destructive/10"
-      style={{ left: `calc(${TEXT} - 1.5rem)` }}
-    />
+    {lines && (
+      <span
+        className="absolute inset-y-0 w-px bg-destructive/10"
+        style={{ left: `calc(${TEXT} - 1.5rem)` }}
+      />
+    )}
     <ol
       className="absolute inset-y-0 m-0 flex list-none flex-col items-end overflow-hidden p-0 pb-6 pt-4 font-mono text-2xs tabular-nums text-muted-foreground/25"
       style={{ left: EDGE, width: `calc(${MARGIN} - 0.75rem)` }}
