@@ -81,8 +81,8 @@ export const PublicFooter: React.FC = () => (
         y="140"
         textAnchor="middle"
         fill="currentColor"
-        className="font-display"
-        style={{ fontSize: 196, letterSpacing: '-0.03em', fontVariationSettings: "'opsz' 60" }}
+        fontWeight={600}
+        style={{ fontSize: 168, letterSpacing: '-0.05em' }}
       >
         TenderPulse
       </text>
