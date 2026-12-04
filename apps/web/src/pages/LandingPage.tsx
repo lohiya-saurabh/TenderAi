@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Plus } from 'lucide-react';
 import { PublicNav } from '@/components/layout/PublicNav.js';
 import { PublicFooter } from '@/components/layout/PublicFooter.js';
+import { LedgerRules, RuleCrosses } from '@/components/landing/LedgerRules.js';
 import { PlanCards } from '@/components/billing/PlanCards.js';
 import { HeroTenderPage } from '@/components/landing/HeroTenderPage.js';
 import { FeatureShowcase } from '@/components/landing/FeatureShowcase.js';
@@ -113,15 +114,18 @@ const ARROW =
 const Section: React.FC<{
   id?: string;
   className?: string;
+  /** A hairline rule across the top, crossed where it meets the ledger rules. */
+  ruled?: boolean;
   children: React.ReactNode;
-}> = ({ id, className = '', children }) => {
+}> = ({ id, className = '', ruled = false, children }) => {
   const ref = useReveal<HTMLElement>();
   return (
     <section
       ref={ref}
       id={id}
-      className={`scroll-mt-16 py-20 sm:py-24 lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:py-16 lg-short:py-4 ${className}`}
+      className={`relative scroll-mt-16 py-20 sm:py-24 lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:py-16 lg-short:py-4 ${ruled ? 'border-t border-border' : ''} ${className}`}
     >
+      {ruled && <RuleCrosses />}
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">{children}</div>
     </section>
   );
@@ -183,304 +187,308 @@ export const LandingPage: React.FC = () => (
   >
     <PublicNav />
 
-    <main>
-      <section className="relative overflow-hidden lg:flex lg:min-h-[calc(100svh-4rem)] lg:items-center">
-        <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-14 px-4 pb-20 pt-16 sm:px-6 sm:pt-24 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-12">
-          <div className="space-y-7 lg:col-span-6">
-            <p className="tp-rise m-0 text-sm text-muted-foreground">
-              <span className="font-display text-primary">§</span> Bid assurance for large works
-              tenders
-            </p>
-            <h1
-              className={`tp-words-now m-0 text-balance text-5xl leading-[1.02] text-foreground sm:text-6xl lg:text-7xl ${DISPLAY}`}
-            >
-              <Words>
-                Catch every{' '}
-                <span className="relative">
-                  <span
-                    aria-hidden="true"
-                    className="tp-marker absolute inset-x-[-0.06em] bottom-[0.08em] top-[0.42em] rounded-sm bg-marker/55"
-                    style={{ animationDelay: '900ms' }}
-                  />
-                  <em className="relative font-normal italic">disqualifying</em>
-                </span>{' '}
-                clause before you submit.
-              </Words>
-            </h1>
-            <p
-              className="tp-rise m-0 max-w-[34rem] text-pretty text-lg leading-relaxed text-muted-foreground"
-              style={{ animationDelay: '450ms' }}
-            >
-              TenderPulse reads every page of the tender, lists each requirement with its exact
-              quote and page, checks it against your company&apos;s evidence and shows your team
-              what is still missing.
-            </p>
-            <div
-              className="tp-rise flex flex-col gap-3 sm:flex-row"
-              style={{ animationDelay: '550ms' }}
-            >
-              <Button asChild size="lg" className={`gap-2 ${PRESS}`}>
-                <Link to="/signup">
-                  Start free
-                  <ArrowRight className={ARROW} />
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="outline" className={PRESS}>
-                <a href="#demo">Watch the demo</a>
-              </Button>
+    <div className="relative isolate">
+      <LedgerRules />
+      <main>
+        <section className="relative overflow-hidden lg:flex lg:min-h-[calc(100svh-4rem)] lg:items-center">
+          <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-14 px-4 pb-20 pt-16 sm:px-6 sm:pt-24 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-12">
+            <div className="space-y-7 lg:col-span-6">
+              <p className="tp-rise m-0 text-sm text-muted-foreground">
+                <span className="font-display text-primary">§</span> Bid assurance for large works
+                tenders
+              </p>
+              <h1
+                className={`tp-words-now m-0 text-balance text-5xl leading-[1.02] text-foreground sm:text-6xl lg:text-7xl ${DISPLAY}`}
+              >
+                <Words>
+                  Catch every{' '}
+                  <span className="relative">
+                    <span
+                      aria-hidden="true"
+                      className="tp-marker absolute inset-x-[-0.06em] bottom-[0.08em] top-[0.42em] rounded-sm bg-marker/55"
+                      style={{ animationDelay: '900ms' }}
+                    />
+                    <em className="relative font-normal italic">disqualifying</em>
+                  </span>{' '}
+                  clause before you submit.
+                </Words>
+              </h1>
+              <p
+                className="tp-rise m-0 max-w-[34rem] text-pretty text-lg leading-relaxed text-muted-foreground"
+                style={{ animationDelay: '450ms' }}
+              >
+                TenderPulse reads every page of the tender, lists each requirement with its exact
+                quote and page, checks it against your company&apos;s evidence and shows your team
+                what is still missing.
+              </p>
+              <div
+                className="tp-rise flex flex-col gap-3 sm:flex-row"
+                style={{ animationDelay: '550ms' }}
+              >
+                <Button asChild size="lg" className={`gap-2 ${PRESS}`}>
+                  <Link to="/signup">
+                    Start free
+                    <ArrowRight className={ARROW} />
+                  </Link>
+                </Button>
+                <Button asChild size="lg" variant="outline" className={PRESS}>
+                  <a href="#demo">Watch the demo</a>
+                </Button>
+              </div>
+              <p
+                className="tp-rise m-0 text-xs text-muted-foreground"
+                style={{ animationDelay: '650ms' }}
+              >
+                Free plan: one company and up to 3 tender analyses a month.
+              </p>
             </div>
-            <p
-              className="tp-rise m-0 text-xs text-muted-foreground"
-              style={{ animationDelay: '650ms' }}
-            >
-              Free plan: one company and up to 3 tender analyses a month.
-            </p>
+            <div className="lg:col-span-6">
+              <HeroTenderPage />
+            </div>
           </div>
-          <div className="lg:col-span-6">
-            <HeroTenderPage />
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <Section className="border-t border-border">
-        <SectionHead
-          mark="01 The problem"
-          title={
-            <>
-              Large works bids fail on <Marked>details</Marked>, not on capability.
-            </>
-          }
-        />
-        <ol className="m-0 list-none divide-y divide-border border-y border-border p-0">
-          {PROBLEMS.map((p, i) => (
-            <li
-              key={p.pin}
-              className="tp-reveal grid grid-cols-1 gap-3 py-7 lg:grid-cols-12 lg:gap-4"
-              style={vars({ '--i': i + 2 })}
-            >
-              <p className="m-0 text-pretty text-base text-muted-foreground lg:col-span-4 lg:pr-8">
-                {p.problem}
-              </p>
-              <p className="m-0 flex items-start gap-3 text-pretty text-base font-semibold text-foreground lg:col-span-6">
-                <ArrowRight
-                  aria-hidden="true"
-                  className="tp-nudge mt-1 h-4 w-4 shrink-0 text-primary"
-                  style={vars({ '--i': i + 2 })}
-                />
-                {p.outcome}
-              </p>
-              <p className="m-0 whitespace-nowrap pl-7 font-mono text-xs text-muted-foreground lg:col-span-2 lg:pl-0 lg:pt-1 lg:text-right">
-                {p.pin}
-              </p>
-            </li>
-          ))}
-        </ol>
-      </Section>
-
-      <div id="product" className="scroll-mt-0">
-        <div className="hidden lg:block">
-          <ScrollShowcase
-            head={
-              <SectionHead
-                compact
-                mark="02 Product"
-                title="The whole tender, read and checked in one place."
-              />
+        <Section ruled>
+          <SectionHead
+            mark="01 The problem"
+            title={
+              <>
+                Large works bids fail on <Marked>details</Marked>, not on capability.
+              </>
             }
           />
-        </div>
-        <div className="lg:hidden">
-          <Section>
-            <SectionHead
-              mark="02 Product"
-              title="The whole tender, read and checked in one place."
-              lead="Each workflow played out in the workspace, with an example tender."
-            />
-            <div className="tp-reveal" style={vars({ '--i': 4 })}>
-              <FeatureShowcase />
-            </div>
-          </Section>
-        </div>
-      </div>
+          <ol className="m-0 list-none divide-y divide-border border-y border-border p-0">
+            {PROBLEMS.map((p, i) => (
+              <li
+                key={p.pin}
+                className="tp-reveal grid grid-cols-1 gap-3 py-7 lg:grid-cols-12 lg:gap-4"
+                style={vars({ '--i': i + 2 })}
+              >
+                <p className="m-0 text-pretty text-base text-muted-foreground lg:col-span-4 lg:pr-8">
+                  {p.problem}
+                </p>
+                <p className="m-0 flex items-start gap-3 text-pretty text-base font-semibold text-foreground lg:col-span-6">
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="tp-nudge mt-1 h-4 w-4 shrink-0 text-primary"
+                    style={vars({ '--i': i + 2 })}
+                  />
+                  {p.outcome}
+                </p>
+                <p className="m-0 whitespace-nowrap pl-7 font-mono text-xs text-muted-foreground lg:col-span-2 lg:pl-0 lg:pt-1 lg:text-right">
+                  {p.pin}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </Section>
 
-      <Section id="demo" className="border-t border-border">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-4">
-          <div className="space-y-5 lg:col-span-4 lg:pr-10">
-            <Mark>03 Demo</Mark>
-            <h2
-              className={`tp-words m-0 text-balance text-4xl leading-[1.08] text-foreground sm:text-5xl ${DISPLAY}`}
-            >
-              <Words>See a tender go from PDF to decision.</Words>
-            </h2>
-            <p
-              className="tp-reveal m-0 text-pretty text-base leading-relaxed text-muted-foreground"
-              style={vars({ '--i': 3 })}
-            >
-              A short walkthrough of uploading a tender, reviewing its clauses and making the bid
-              decision.
-            </p>
-          </div>
-          <div className="tp-reveal lg:col-span-8" style={vars({ '--i': 4 })}>
-            <ProductVideo
-              src={VIDEO.src}
-              captions={VIDEO.captions}
-              posterLight="/landing/review-light.webp"
-              posterDark="/landing/review-dark.webp"
-              title="TenderPulse product walkthrough"
-            />
-          </div>
-        </div>
-      </Section>
-
-      <Section id="workflow" className="border-t border-border">
-        <SectionHead
-          mark="04 How it works"
-          title="From tender PDF to a signed-off bid."
-          lead="Four steps, each with the source page one click away."
-        />
-        <ol className="m-0 grid list-none grid-cols-1 gap-x-8 gap-y-10 p-0 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map((s, i) => (
-            <li key={s.title} className="space-y-3" style={vars({ '--i': i + 1 })}>
-              <span aria-hidden="true" className="tp-draw-x block h-px bg-foreground" />
-              <div className="tp-reveal space-y-3 pt-2" style={vars({ '--i': i + 2 })}>
-                <span
-                  className={`block text-4xl tabular-nums leading-none text-primary ${DISPLAY}`}
-                >
-                  {i + 1}
-                </span>
-                <h3 className="m-0 text-base font-semibold text-foreground">{s.title}</h3>
-                <p className="m-0 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </Section>
-
-      <div className="dark">
-        <Section id="trust" className="bg-background text-foreground">
-          <SectionHead
-            mark="05 Trust"
-            title="Built so you can trust what it shows."
-            lead="A bid decision is only as good as the clause behind it, so every requirement and figure leads back to the tender page it came from."
-          />
-          <ul className="m-0 grid list-none grid-cols-1 gap-8 p-0 md:grid-cols-3">
-            {SAFEGUARDS.map((s, i) => (
-              <li key={s.title} className="relative pl-5" style={vars({ '--i': i + 1 })}>
-                <span
-                  aria-hidden="true"
-                  className="tp-draw-y absolute inset-y-0 left-0 w-px bg-primary/70"
+        <div id="product" className="scroll-mt-0">
+          <div className="hidden lg:block">
+            <ScrollShowcase
+              head={
+                <SectionHead
+                  compact
+                  mark="02 Product"
+                  title="The whole tender, read and checked in one place."
                 />
-                <div className="tp-reveal space-y-2" style={vars({ '--i': i + 2 })}>
+              }
+            />
+          </div>
+          <div className="lg:hidden">
+            <Section>
+              <SectionHead
+                mark="02 Product"
+                title="The whole tender, read and checked in one place."
+                lead="Each workflow played out in the workspace, with an example tender."
+              />
+              <div className="tp-reveal" style={vars({ '--i': 4 })}>
+                <FeatureShowcase />
+              </div>
+            </Section>
+          </div>
+        </div>
+
+        <Section id="demo" ruled>
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-4">
+            <div className="space-y-5 lg:col-span-4 lg:pr-10">
+              <Mark>03 Demo</Mark>
+              <h2
+                className={`tp-words m-0 text-balance text-4xl leading-[1.08] text-foreground sm:text-5xl ${DISPLAY}`}
+              >
+                <Words>See a tender go from PDF to decision.</Words>
+              </h2>
+              <p
+                className="tp-reveal m-0 text-pretty text-base leading-relaxed text-muted-foreground"
+                style={vars({ '--i': 3 })}
+              >
+                A short walkthrough of uploading a tender, reviewing its clauses and making the bid
+                decision.
+              </p>
+            </div>
+            <div className="tp-reveal lg:col-span-8" style={vars({ '--i': 4 })}>
+              <ProductVideo
+                src={VIDEO.src}
+                captions={VIDEO.captions}
+                posterLight="/landing/review-light.webp"
+                posterDark="/landing/review-dark.webp"
+                title="TenderPulse product walkthrough"
+              />
+            </div>
+          </div>
+        </Section>
+
+        <Section id="workflow" ruled>
+          <SectionHead
+            mark="04 How it works"
+            title="From tender PDF to a signed-off bid."
+            lead="Four steps, each with the source page one click away."
+          />
+          <ol className="m-0 grid list-none grid-cols-1 gap-x-8 gap-y-10 p-0 sm:grid-cols-2 lg:grid-cols-4">
+            {STEPS.map((s, i) => (
+              <li key={s.title} className="space-y-3" style={vars({ '--i': i + 1 })}>
+                <span aria-hidden="true" className="tp-draw-x block h-px bg-foreground" />
+                <div className="tp-reveal space-y-3 pt-2" style={vars({ '--i': i + 2 })}>
+                  <span
+                    className={`block text-4xl tabular-nums leading-none text-primary ${DISPLAY}`}
+                  >
+                    {i + 1}
+                  </span>
                   <h3 className="m-0 text-base font-semibold text-foreground">{s.title}</h3>
                   <p className="m-0 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
                 </div>
               </li>
             ))}
-          </ul>
+          </ol>
         </Section>
-      </div>
 
-      <Section id="pricing">
-        <SectionHead
-          compact
-          mark="06 Pricing"
-          title="Plans for one contractor or a group of companies."
-        />
-        <div className="tp-reveal" style={vars({ '--i': 3 })}>
-          <PlanCards displayMode="all" showToggle={true} compact />
+        <div className="dark">
+          <Section id="trust" className="isolate bg-background text-foreground">
+            <LedgerRules />
+            <SectionHead
+              mark="05 Trust"
+              title="Built so you can trust what it shows."
+              lead="A bid decision is only as good as the clause behind it, so every requirement and figure leads back to the tender page it came from."
+            />
+            <ul className="m-0 grid list-none grid-cols-1 gap-8 p-0 md:grid-cols-3">
+              {SAFEGUARDS.map((s, i) => (
+                <li key={s.title} className="relative pl-5" style={vars({ '--i': i + 1 })}>
+                  <span
+                    aria-hidden="true"
+                    className="tp-draw-y absolute inset-y-0 left-0 w-px bg-primary/70"
+                  />
+                  <div className="tp-reveal space-y-2" style={vars({ '--i': i + 2 })}>
+                    <h3 className="m-0 text-base font-semibold text-foreground">{s.title}</h3>
+                    <p className="m-0 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Section>
         </div>
-        <div className="pt-8 text-center lg-short:pt-4">
-          <Link
-            to="/pricing"
-            className="group inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-          >
-            Compare plans
-            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
-          </Link>
-        </div>
-      </Section>
 
-      <Section id="faq" className="border-t border-border">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-4">
-          <div className="space-y-6 lg:sticky lg:top-24 lg:col-span-4 lg:self-start lg:pr-10">
-            <Mark>07 Questions</Mark>
-            <h2
-              className={`tp-words m-0 text-balance text-4xl leading-[1.08] text-foreground sm:text-5xl ${DISPLAY}`}
-            >
-              <Words>Questions, answered.</Words>
-            </h2>
-            <p
-              className="tp-reveal m-0 text-pretty text-sm leading-relaxed text-muted-foreground"
-              style={vars({ '--i': 3 })}
-            >
-              The quickest way to judge it is on a tender you know. The free plan covers three
-              analyses a month.
-            </p>
+        <Section id="pricing">
+          <SectionHead
+            compact
+            mark="06 Pricing"
+            title="Plans for one contractor or a group of companies."
+          />
+          <div className="tp-reveal" style={vars({ '--i': 3 })}>
+            <PlanCards displayMode="all" showToggle={true} compact />
+          </div>
+          <div className="pt-8 text-center lg-short:pt-4">
             <Link
-              to="/signup"
-              className="tp-reveal group inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-              style={vars({ '--i': 4 })}
+              to="/pricing"
+              className="group inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
             >
-              Try it on your next tender
+              Compare plans
               <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
             </Link>
           </div>
-          <ol className="m-0 list-none border-t border-border p-0 lg:col-span-8">
-            {FAQ.map(({ q, a }, i) => (
-              <li
-                key={q}
-                className="tp-reveal border-b border-border"
-                style={vars({ '--i': i + 2 })}
+        </Section>
+
+        <Section id="faq" ruled>
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-4">
+            <div className="space-y-6 lg:sticky lg:top-24 lg:col-span-4 lg:self-start lg:pr-10">
+              <Mark>07 Questions</Mark>
+              <h2
+                className={`tp-words m-0 text-balance text-4xl leading-[1.08] text-foreground sm:text-5xl ${DISPLAY}`}
               >
-                <details className="tp-faq group">
-                  <summary className="grid cursor-pointer list-none grid-cols-[2.75rem_1fr_auto] items-baseline gap-2 py-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-                    <span className="font-mono text-xs tabular-nums text-muted-foreground transition-colors duration-200 group-open:text-primary">
-                      Q.{String(i + 1).padStart(2, '0')}
-                    </span>
-                    <span
-                      className={`text-xl leading-snug text-foreground transition-colors duration-200 group-hover:text-primary sm:text-2xl ${DISPLAY}`}
-                    >
-                      {q}
-                    </span>
-                    <span className="flex h-8 w-8 items-center justify-center self-center rounded-full border border-border text-muted-foreground transition-[transform,background-color,color,border-color] duration-300 ease-out group-open:rotate-45 group-open:border-primary group-open:bg-primary group-open:text-primary-foreground motion-reduce:transition-none">
-                      <Plus aria-hidden="true" className="h-4 w-4" />
-                    </span>
-                  </summary>
-                  <p className="m-0 max-w-[40rem] pb-6 pl-[2.75rem] pr-10 text-base leading-relaxed text-muted-foreground">
-                    {a}
-                  </p>
-                </details>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </Section>
+                <Words>Questions, answered.</Words>
+              </h2>
+              <p
+                className="tp-reveal m-0 text-pretty text-sm leading-relaxed text-muted-foreground"
+                style={vars({ '--i': 3 })}
+              >
+                The quickest way to judge it is on a tender you know. The free plan covers three
+                analyses a month.
+              </p>
+              <Link
+                to="/signup"
+                className="tp-reveal group inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+                style={vars({ '--i': 4 })}
+              >
+                Try it on your next tender
+                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
+              </Link>
+            </div>
+            <ol className="m-0 list-none border-t border-border p-0 lg:col-span-8">
+              {FAQ.map(({ q, a }, i) => (
+                <li
+                  key={q}
+                  className="tp-reveal border-b border-border"
+                  style={vars({ '--i': i + 2 })}
+                >
+                  <details className="tp-faq group">
+                    <summary className="grid cursor-pointer list-none grid-cols-[2.75rem_1fr_auto] items-baseline gap-2 py-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+                      <span className="font-mono text-xs tabular-nums text-muted-foreground transition-colors duration-200 group-open:text-primary">
+                        Q.{String(i + 1).padStart(2, '0')}
+                      </span>
+                      <span
+                        className={`text-xl leading-snug text-foreground transition-colors duration-200 group-hover:text-primary sm:text-2xl ${DISPLAY}`}
+                      >
+                        {q}
+                      </span>
+                      <span className="flex h-8 w-8 items-center justify-center self-center rounded-full border border-border text-muted-foreground transition-[transform,background-color,color,border-color] duration-300 ease-out group-open:rotate-45 group-open:border-primary group-open:bg-primary group-open:text-primary-foreground motion-reduce:transition-none">
+                        <Plus aria-hidden="true" className="h-4 w-4" />
+                      </span>
+                    </summary>
+                    <p className="m-0 max-w-[40rem] pb-6 pl-[2.75rem] pr-10 text-base leading-relaxed text-muted-foreground">
+                      {a}
+                    </p>
+                  </details>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </Section>
 
-      <Section className="border-t border-border">
-        <SignOffCard
-          title={
-            <Words>
-              Put your next tender through it <Marked>before</Marked> you submit.
-            </Words>
-          }
-          titleClassName={`tp-words m-0 text-balance text-4xl leading-[1.05] text-foreground sm:text-5xl lg:text-6xl ${DISPLAY}`}
-          actions={
-            <>
-              <Button asChild size="lg" className={`gap-2 ${PRESS}`}>
-                <Link to="/signup">
-                  Start free
-                  <ArrowRight className={ARROW} />
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="outline" className={PRESS}>
-                <Link to="/pricing">See pricing</Link>
-              </Button>
-            </>
-          }
-        />
-      </Section>
-    </main>
+        <Section ruled>
+          <SignOffCard
+            title={
+              <Words>
+                Put your next tender through it <Marked>before</Marked> you submit.
+              </Words>
+            }
+            titleClassName={`tp-words m-0 text-balance text-4xl leading-[1.05] text-foreground sm:text-5xl lg:text-6xl ${DISPLAY}`}
+            actions={
+              <>
+                <Button asChild size="lg" className={`gap-2 ${PRESS}`}>
+                  <Link to="/signup">
+                    Start free
+                    <ArrowRight className={ARROW} />
+                  </Link>
+                </Button>
+                <Button asChild size="lg" variant="outline" className={PRESS}>
+                  <Link to="/pricing">See pricing</Link>
+                </Button>
+              </>
+            }
+          />
+        </Section>
+      </main>
 
-    <PublicFooter />
+      <PublicFooter />
+    </div>
   </div>
 );

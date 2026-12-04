@@ -438,6 +438,20 @@ nav::-webkit-scrollbar,
   }
 }
 
+/* Ledger rules (LedgerRules.tsx): ruler ticks, short every 2rem and long every 8rem. */
+.tp-ledger-ticks {
+  background-image:
+    repeating-linear-gradient(to bottom, hsl(var(--border)) 0 1px, transparent 1px 8rem),
+    repeating-linear-gradient(to bottom, hsl(var(--border)) 0 1px, transparent 1px 2rem);
+  background-size:
+    100% 100%,
+    50% 100%;
+  background-repeat: no-repeat;
+}
+.tp-ledger-ticks-start {
+  background-position: right top;
+}
+
 /* FAQ answer fades in when opened. */
 .tp-faq[open] > p {
   animation: tp-rise 350ms var(--ease-out) both;
