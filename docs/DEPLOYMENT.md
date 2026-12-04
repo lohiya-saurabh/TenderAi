@@ -46,11 +46,12 @@ terraform apply
 
 ## 2. CI/CD
 
-`.github/workflows/ci-cd.yml` runs on pushes and pull requests to `develop` and `main` (stages 1–5 skip a pull request into `main`: its commits were checked on `develop`, and the push to `main` after the merge runs them again before stages 6–7):
+`.github/workflows/ci-cd.yml` runs on pushes and pull requests to `develop` and `main`. Each change is tested once, on `develop`: stages 1–5 skip a pull request into `main`, and stage 0b lets a push to `main` skip them too when it is safe (see below).
 
 | Stage             | What                                                                                                        |
 | ----------------- | ----------------------------------------------------------------------------------------------------------- |
 | 0. Branch policy  | A PR into `main` must come from `develop`, and a push to `main` must be a merge from `develop`              |
+| 0b. Reuse checks  | On a push to `main` only: whether the merged code already passed stages 1–5 on `develop`                    |
 | 1. Lint           | Prettier check, ESLint in every workspace, ruff                                                             |
 | 2. Type-check     | Shared packages build, then `tsc --noEmit` in every workspace                                               |
 | 3. Tests          | API, web and AI test suites                                                                                 |
@@ -58,6 +59,8 @@ terraform apply
 | 5. Security audit | Dependency audits and Gitleaks                                                                              |
 | 6a / 6b           | Build the web SPA, and build and push Docker images (web Nginx, API, AI worker) to ECR. Push to `main` only |
 | 7. Deploy         | Push to `main` only, through the `production` environment                                                   |
+
+**Stage 0b.** A push to `main` skips stages 1–5 and goes straight to build and deploy only when all of these hold: it is a merge commit, its code is identical to the `develop` commit it merged (`git diff --quiet HEAD^2 HEAD`), and that commit has a successful `ci-cd.yml` run on `develop`. A squash or rebase merge, a direct push, a hotfix that exists only on `main`, or a `develop` commit whose run failed or never finished all run the full checks first. Build (6a/6b) never starts after a failed or cancelled check.
 
 Stage 7 assumes an AWS role through GitHub OIDC (no static keys), then:
 
