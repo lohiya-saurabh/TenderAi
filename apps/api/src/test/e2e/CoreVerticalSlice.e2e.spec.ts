@@ -68,7 +68,8 @@ describe('E2E: Tender Ingestion & Compliance Review Core Vertical Slice', () => 
           tenderNumber: 'SH-4/PWD/2026/102',
           tenderingAuthority: 'Maharashtra State PWD',
           estimatedValueRupees: 85000000, // ₹8.5 Crore
-          submissionDeadline: '2026-11-15T15:00:00.000Z',
+          // Always 30 days ahead: a fixed date fails validation once it passes.
+          submissionDeadline: new Date(Date.now() + 30 * 86_400_000).toISOString(),
         }),
     );
 

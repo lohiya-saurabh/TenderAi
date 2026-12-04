@@ -144,7 +144,7 @@ startxref
         tenderNumber: 'NHAI/2026/HW-EPC-88',
         tenderingAuthority: 'NHAI',
         estimatedValueRupees: 250000000,
-        submissionDeadline: '2026-12-31T23:59:59.000Z',
+        submissionDeadline: new Date(Date.now() + 30 * 86_400_000).toISOString(),
         locationState: 'Maharashtra',
       }),
     });
