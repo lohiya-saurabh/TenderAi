@@ -46,7 +46,7 @@ terraform apply
 
 ## 2. CI/CD
 
-`.github/workflows/ci-cd.yml` runs on pushes and pull requests to `develop` and `main`:
+`.github/workflows/ci-cd.yml` runs on pushes and pull requests to `develop` and `main` (stages 1–5 skip a pull request into `main`: its commits were checked on `develop`, and the push to `main` after the merge runs them again before stages 6–7):
 
 | Stage             | What                                                                                                        |
 | ----------------- | ----------------------------------------------------------------------------------------------------------- |
