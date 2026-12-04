@@ -70,10 +70,17 @@ export default {
           foreground: 'hsl(var(--warning-foreground))',
         },
       },
+      // Sharp corners everywhere (docs/DESIGN.md): every radius step is 0; `rounded-full` stays
+      // for true circles (dots, avatars, spinners, icon discs).
       borderRadius: {
-        lg: 'var(--radius)',
-        md: 'calc(var(--radius) - 2px)',
-        sm: 'calc(var(--radius) - 4px)',
+        none: '0',
+        sm: '0',
+        DEFAULT: '0',
+        md: '0',
+        lg: '0',
+        xl: '0',
+        '2xl': '0',
+        '3xl': '0',
       },
       fontFamily: {
         sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],

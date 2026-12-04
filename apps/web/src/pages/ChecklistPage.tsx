@@ -169,11 +169,11 @@ export const ChecklistPage: React.FC = () => {
               <h2 className="m-0 text-base font-semibold">Coverage · what the AI read</h2>
               <div className="flex flex-wrap gap-3.5 text-xs text-muted-foreground">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="inline-block h-3 w-3 rounded-[2px] bg-muted" />
+                  <span className="inline-block h-3 w-3 rounded-none bg-muted" />
                   Analysed
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="inline-block h-3 w-3 rounded-[2px] bg-destructive" />
+                  <span className="inline-block h-3 w-3 rounded-none bg-destructive" />
                   Not analysed
                 </span>
               </div>
@@ -232,7 +232,7 @@ export const ChecklistPage: React.FC = () => {
                             key={i}
                             title={`p.${i + 1}${failed.has(i + 1) ? ' · not analysed' : ''}`}
                             className={cn(
-                              'h-3 w-3 rounded-[2px]',
+                              'h-3 w-3 rounded-none',
                               failed.has(i + 1) ? 'bg-destructive' : 'bg-muted',
                             )}
                           />

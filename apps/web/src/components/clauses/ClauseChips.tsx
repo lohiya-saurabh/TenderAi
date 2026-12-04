@@ -29,7 +29,7 @@ export const Chip: React.FC<{ tone?: ChipTone; children: React.ReactNode; classN
 }) => (
   <span
     className={cn(
-      'inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-px text-xs font-medium leading-[18px]',
+      'inline-flex items-center gap-1 whitespace-nowrap rounded-none border px-2 py-px text-xs font-medium leading-[18px]',
       TONE[tone],
       className,
     )}

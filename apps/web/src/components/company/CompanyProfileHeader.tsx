@@ -128,9 +128,9 @@ export const CompanyProfileHeader: React.FC<CompanyProfileHeaderProps> = ({
                 {health.healthScorePct}%
               </strong>
             </div>
-            <div className="h-2 w-full bg-background rounded-full overflow-hidden border border-border">
+            <div className="h-2 w-full bg-background rounded-none overflow-hidden border border-border">
               <div
-                className="h-full rounded-full transition-all duration-500 bg-foreground"
+                className="h-full rounded-none transition-all duration-500 bg-foreground"
                 style={{ width: `${health.healthScorePct}%` }}
               />
             </div>

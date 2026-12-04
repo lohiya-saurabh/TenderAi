@@ -52,7 +52,7 @@ export const Header: React.FC = () => {
               className={({ isActive }) =>
                 cn(
                   'relative flex items-center rounded-sm px-2.5 no-underline transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-                  "after:absolute after:inset-x-2.5 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity after:duration-150 after:content-['']",
+                  "after:absolute after:inset-x-2.5 after:bottom-0 after:h-0.5 after:rounded-none after:bg-primary after:opacity-0 after:transition-opacity after:duration-150 after:content-['']",
                   isActive
                     ? 'font-medium text-foreground after:opacity-100'
                     : 'text-muted-foreground hover:text-foreground',

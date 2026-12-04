@@ -40,7 +40,7 @@
     --border: 38 14% 87%;
     --input: 36 12% 80%;
     --ring: 164 62% 23%;
-    --radius: 0.625rem;
+    --radius: 0;
 
     /* Quote blocks (citation pin) */
     --quote-bg: 44 45% 96%;

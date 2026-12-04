@@ -47,7 +47,7 @@ Status colours keep their meaning; the marker is decoration for quotes and never
 ## Space, radius, elevation
 
 - 4px base spacing; sections on the landing page are 96–128px apart on desktop.
-- Radius `--radius` 10px for cards, 6px for controls, full for chips.
+- Radius: none. Every corner is sharp, like a printed page: `tailwind.config.js` sets every `rounded-*` step to 0 and `--radius` is 0, so buttons, inputs, chips, cards, menus, progress bars and switches are square. `rounded-full` is kept only for true circles (status dots, avatars, spinners, icon discs, the play button).
 - Elevation by border first; shadows only on floating layers (menus, dialogs) and the hero frame.
 
 ## Motion
@@ -80,9 +80,9 @@ Rules (after Emil Kowalski's guidance on interface animation):
 
 - **Shell:** the header is a `dark` scope, 56 px; the current page is marked by a primary bar under its label.
 - **Header controls:** on the right, in this order: company switcher (initials square, name, a Radix menu titled "Bidding as" with one choice per company and "Add a company", which opens a dialog), a divider, then 32 px icon buttons for theme and notifications, then the account menu (avatar; name from `lg` up). All are `h-8`.
-- **Menus** (`ui/dropdown-menu`): `bg-popover`, `rounded-lg`, hairline border, `shadow-lg`, a 150 ms fade and slide (none under reduced motion); items are `min-h-8` `text-sm` with a muted 16 px leading icon and a `muted` focus fill. Native selects get the same chevron from `index.css`.
+- **Menus** (`ui/dropdown-menu`): `bg-popover`, square corners, hairline border, `shadow-lg`, a 150 ms fade and slide (none under reduced motion); items are `min-h-8` `text-sm` with a muted 16 px leading icon and a `muted` focus fill. Native selects get the same chevron from `index.css`.
 - **Logo** (`layout/Logo.tsx`, `public/favicon.svg`): an ink page with a folded corner and one line swept by the marker, which runs off the page edge. The marker uses `brand-marker`, a fixed yellow that stays bright in both themes (the logo mark only).
-- **Surfaces:** cards are `bg-card`, a hairline `border`, `rounded-lg`; no shadow. Shadows are for floating layers only.
+- **Surfaces:** cards are `bg-card`, a hairline `border`, square corners; no shadow. Shadows are for floating layers only.
 - **Controls:** buttons and inputs have no shadow and a 2 px focus ring; outline buttons sit on `card`. Tabs are an underline (`ui/tabs`).
 - **Tables:** muted header band, `text-xs` heads, row hover `muted/40`, inside `overflow-x-auto`.
 - **Figures:** KPI numbers in ink with `tabular-nums`; status colour only on the caption that names it.

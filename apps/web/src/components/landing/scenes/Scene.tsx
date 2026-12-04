@@ -151,7 +151,7 @@ const StepBar: React.FC<{ steps: readonly string[]; step: number }> = ({ steps, 
   <ol className="flex shrink-0 list-none gap-2 px-5 pt-3">
     {steps.map((s, i) => (
       <li key={s} className="flex-1">
-        <span className="block h-0.5 overflow-hidden rounded-full bg-border">
+        <span className="block h-0.5 overflow-hidden rounded-none bg-border">
           <span
             className={`block h-full origin-left bg-primary transition-transform duration-500 ease-out ${i <= step ? 'scale-x-100' : 'scale-x-0'}`}
           />

@@ -152,7 +152,7 @@ export const NotificationBell: React.FC = () => {
           {unreadCount > 0 && (
             <span
               aria-hidden="true"
-              className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-2xs font-semibold tabular-nums text-primary-foreground ring-2 ring-background"
+              className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-none bg-primary px-1 text-2xs font-semibold tabular-nums text-primary-foreground ring-2 ring-background"
             >
               {unreadCount > 9 ? '9+' : unreadCount}
             </span>

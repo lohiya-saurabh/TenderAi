@@ -147,7 +147,7 @@ export const TenderListSection: React.FC<TenderListSectionProps> = ({
               <span>{tab.label}</span>
               <span
                 className={cn(
-                  'text-2xs px-1.5 py-0.5 rounded-full font-semibold',
+                  'text-2xs px-1.5 py-0.5 rounded-none font-semibold',
                   isSelected
                     ? 'bg-primary text-primary-foreground'
                     : 'bg-muted text-muted-foreground',

@@ -33,7 +33,7 @@ export const reviewScene: SceneDef = {
             {FILTERS.map((f, i) => (
               <span
                 key={f}
-                className={`rounded-full border px-2.5 py-1 text-2xs font-medium transition-colors duration-300 ${
+                className={`rounded-none border px-2.5 py-1 text-2xs font-medium transition-colors duration-300 ${
                   i === 1
                     ? 'border-foreground bg-foreground text-background'
                     : 'border-border text-muted-foreground'
