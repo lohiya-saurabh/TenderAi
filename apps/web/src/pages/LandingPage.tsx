@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Plus } from 'lucide-react';
 import { PublicNav } from '@/components/layout/PublicNav.js';
 import { PublicFooter } from '@/components/layout/PublicFooter.js';
-import { LedgerRules, RuleCrosses } from '@/components/landing/LedgerRules.js';
+import { PageSheet, type SheetProps } from '@/components/landing/PageSheet.js';
 import { PlanCards } from '@/components/billing/PlanCards.js';
 import { HeroTenderPage } from '@/components/landing/HeroTenderPage.js';
 import { FeatureShowcase } from '@/components/landing/FeatureShowcase.js';
@@ -114,18 +114,18 @@ const ARROW =
 const Section: React.FC<{
   id?: string;
   className?: string;
-  /** A hairline rule across the top, crossed where it meets the ledger rules. */
-  ruled?: boolean;
+  /** The marked-up sheet this section sits on (PageSheet). */
+  sheet?: SheetProps;
   children: React.ReactNode;
-}> = ({ id, className = '', ruled = false, children }) => {
+}> = ({ id, className = '', sheet, children }) => {
   const ref = useReveal<HTMLElement>();
   return (
     <section
       ref={ref}
       id={id}
-      className={`relative scroll-mt-16 py-20 sm:py-24 lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:py-16 lg-short:py-4 ${ruled ? 'border-t border-border' : ''} ${className}`}
+      className={`relative scroll-mt-16 py-20 sm:py-24 lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:py-16 lg-short:py-4 ${className}`}
     >
-      {ruled && <RuleCrosses />}
+      {sheet && <PageSheet {...sheet} />}
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">{children}</div>
     </section>
   );
@@ -188,9 +188,9 @@ export const LandingPage: React.FC = () => (
     <PublicNav />
 
     <div className="relative isolate">
-      <LedgerRules />
       <main>
         <section className="relative overflow-hidden lg:flex lg:min-h-[calc(100svh-4rem)] lg:items-center">
+          <PageSheet page={1} lines={false} />
           <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-14 px-4 pb-20 pt-16 sm:px-6 sm:pt-24 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-12">
             <div className="space-y-7 lg:col-span-6">
               <p className="tp-rise m-0 text-sm text-muted-foreground">
@@ -248,7 +248,13 @@ export const LandingPage: React.FC = () => (
           </div>
         </section>
 
-        <Section ruled>
+        <Section
+          sheet={{
+            page: 2,
+            mark: '01',
+            note: { text: 'annexure?', pageRef: 'p.3', highlight: true },
+          }}
+        >
           <SectionHead
             mark="01 The problem"
             title={
@@ -309,7 +315,10 @@ export const LandingPage: React.FC = () => (
           </div>
         </div>
 
-        <Section id="demo" ruled>
+        <Section
+          id="demo"
+          sheet={{ page: 3, mark: '03', note: { text: 'verify ✓', pageRef: 'p.14' } }}
+        >
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-4">
             <div className="space-y-5 lg:col-span-4 lg:pr-10">
               <Mark>03 Demo</Mark>
@@ -338,7 +347,14 @@ export const LandingPage: React.FC = () => (
           </div>
         </Section>
 
-        <Section id="workflow" ruled>
+        <Section
+          id="workflow"
+          sheet={{
+            page: 4,
+            mark: '04',
+            note: { text: 'four steps', pageRef: 'p.1', circled: '4.2' },
+          }}
+        >
           <SectionHead
             mark="04 How it works"
             title="From tender PDF to a signed-off bid."
@@ -363,8 +379,15 @@ export const LandingPage: React.FC = () => (
         </Section>
 
         <div className="dark">
-          <Section id="trust" className="isolate bg-background text-foreground">
-            <LedgerRules />
+          <Section
+            id="trust"
+            className="isolate bg-background text-foreground"
+            sheet={{
+              page: 5,
+              mark: '05',
+              note: { text: 'source p.14', pageRef: 'p.14', highlight: true },
+            }}
+          >
             <SectionHead
               mark="05 Trust"
               title="Built so you can trust what it shows."
@@ -387,7 +410,10 @@ export const LandingPage: React.FC = () => (
           </Section>
         </div>
 
-        <Section id="pricing">
+        <Section
+          id="pricing"
+          sheet={{ page: 6, mark: '06', lines: false, note: { text: 'compare', pageRef: 'p.2' } }}
+        >
           <SectionHead
             compact
             mark="06 Pricing"
@@ -407,7 +433,15 @@ export const LandingPage: React.FC = () => (
           </div>
         </Section>
 
-        <Section id="faq" ruled>
+        <Section
+          id="faq"
+          sheet={{
+            page: 7,
+            mark: '07',
+            lines: false,
+            note: { text: 'asked ✓', pageRef: 'p.9', circled: '7.1' },
+          }}
+        >
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-4">
             <div className="space-y-6 lg:sticky lg:top-24 lg:col-span-4 lg:self-start lg:pr-10">
               <Mark>07 Questions</Mark>
@@ -463,7 +497,13 @@ export const LandingPage: React.FC = () => (
           </div>
         </Section>
 
-        <Section ruled>
+        <Section
+          sheet={{
+            page: 8,
+            lines: false,
+            note: { text: 'sign here', pageRef: 'p.212', highlight: true },
+          }}
+        >
           <SignOffCard
             title={
               <Words>
