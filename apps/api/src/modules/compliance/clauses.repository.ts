@@ -102,6 +102,20 @@ export class ClausesRepository {
       .orderBy(asc(schema.clauseConflicts.createdAt), asc(schema.clauseConflicts.id));
   }
 
+  /** Clauses a stored corrigendum change acts on (shown with the AMENDED flag). */
+  async listAmendedClauseIds(bidId: string, orgId: string): Promise<Set<string>> {
+    const rows = await this.db
+      .select({ id: schema.corrigendumChanges.targetItemId })
+      .from(schema.corrigendumChanges)
+      .where(
+        and(
+          eq(schema.corrigendumChanges.bidId, bidId),
+          eq(schema.corrigendumChanges.organizationId, orgId),
+        ),
+      );
+    return new Set(rows.flatMap((r) => (r.id ? [r.id] : [])));
+  }
+
   async listCoverage(bidId: string, orgId: string): Promise<schema.ExtractionCoverageRow[]> {
     return this.db
       .select()

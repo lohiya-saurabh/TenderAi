@@ -23,8 +23,7 @@ export const LoadingSkeleton: React.FC<LoadingSkeletonProps> = ({
   const getRadius = () => {
     if (borderRadius) return borderRadius;
     if (variant === 'circle') return '9999px';
-    if (variant === 'rect') return '0.5rem';
-    return '0.25rem';
+    return '0';
   };
 
   const getDimensions = () => {

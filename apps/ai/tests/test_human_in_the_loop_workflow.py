@@ -38,7 +38,8 @@ from tenderpulse_ai.review import (
 )
 from tenderpulse_ai.security.context import SecurityContext
 
-FUTURE_DEADLINE = datetime.date(2026, 11, 20)
+# Relative to today, so the deadline never slips into the past as the calendar moves on.
+FUTURE_DEADLINE = datetime.date.today() + datetime.timedelta(days=30)
 
 
 def make_security_context(
@@ -233,7 +234,9 @@ async def test_review_task_creation_with_evidence_package_and_sla():
     assert task.entity_id == "tnd_metro_viaduct_01"
     assert task.tenant_id == "org_lnt_infra"
     assert task.sla_deadline is not None
-    assert task.sla_deadline < datetime.datetime(2026, 11, 20, 11, 30, tzinfo=datetime.UTC)
+    assert task.sla_deadline < datetime.datetime.combine(
+        FUTURE_DEADLINE, datetime.time(11, 30), tzinfo=datetime.UTC
+    )
     assert len(task.evidence_package.items) >= 1
     assert task.ai_recommendation["verdict"] == "REVIEW_REQUIRED"
 

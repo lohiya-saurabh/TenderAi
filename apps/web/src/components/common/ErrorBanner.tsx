@@ -67,7 +67,7 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
 }) => (
   <div
     role="alert"
-    className="flex flex-col items-center justify-center rounded-xl border border-border bg-card p-8 text-center"
+    className="flex flex-col items-center justify-center rounded-lg border border-border bg-card p-8 text-center"
     style={{ minHeight }}
   >
     <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">

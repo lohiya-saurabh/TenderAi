@@ -25,7 +25,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
 }) => (
   <div
     className={cn(
-      'flex w-full flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card text-center',
+      'flex w-full flex-col items-center justify-center rounded-lg border border-dashed border-border bg-card text-center',
       compact ? 'px-4 py-6' : 'px-6 py-12',
       className,
     )}

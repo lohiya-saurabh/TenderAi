@@ -22,9 +22,9 @@ export const ObligationsCard: React.FC<ObligationsCardProps> = ({ items }) => {
   return (
     <section className="space-y-4">
       <h2 className="text-base font-semibold tracking-tight text-foreground">
-        3. Execution formalities stated in the tender
+        Execution formalities stated in the tender
       </h2>
-      <div className="border border-border rounded-xl p-5 sm:p-6 bg-card shadow-xs transition-colors">
+      <div className="border border-border rounded-lg p-5 sm:p-6 bg-card transition-colors">
         <ObligationGrid summary={obligations} />
       </div>
     </section>

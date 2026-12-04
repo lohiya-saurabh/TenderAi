@@ -37,7 +37,7 @@ export const Card: React.FC<{
   <section
     aria-labelledby={labelledBy}
     data-testid={testId}
-    className={cn('rounded-[10px] border border-border bg-card', className)}
+    className={cn('rounded-none border border-border bg-card', className)}
   >
     {children}
   </section>
@@ -141,7 +141,7 @@ export const BidOverviewHeader: React.FC<{
             )}
           </div>
           <div
-            className="flex h-2 overflow-hidden rounded-full bg-muted"
+            className="flex h-2 overflow-hidden rounded-none bg-muted"
             role="img"
             aria-label={`${reviewed} of ${total} clauses reviewed, ${needs} need review`}
           >
@@ -166,7 +166,7 @@ const LegendSwatch: React.FC<{ className: string; children: React.ReactNode }> =
   children,
 }) => (
   <span className="inline-flex items-center">
-    <span className={cn('mr-1.5 inline-block h-2 w-2 rounded-[2px]', className)} />
+    <span className={cn('mr-1.5 inline-block h-2 w-2 rounded-none', className)} />
     {children}
   </span>
 );
@@ -304,7 +304,7 @@ export const AttentionTiles: React.FC<{ bidId: string; summary: BidClauseSummary
             key={t.label}
             to={t.to}
             data-testid="attention-tile"
-            className="flex min-w-0 flex-col gap-1 rounded-[10px] border border-border bg-card p-3.5 text-foreground no-underline hover:border-primary"
+            className="flex min-w-0 flex-col gap-1 rounded-none border border-border bg-card p-3.5 text-foreground no-underline hover:border-primary"
           >
             <span
               className={cn(

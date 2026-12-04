@@ -286,7 +286,7 @@ export const SettingsPage: React.FC = () => {
 
       {/* 2. Settings Tabs Navigation */}
       <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-6">
-        <TabsList className="grid grid-cols-2 sm:grid-cols-6 w-full bg-muted/60 p-1 rounded-lg border border-border">
+        <TabsList className="w-full overflow-x-auto overflow-y-hidden">
           <TabsTrigger value="general" className="gap-1.5 text-xs">
             <Settings className="h-3.5 w-3.5" />
             <span>General</span>

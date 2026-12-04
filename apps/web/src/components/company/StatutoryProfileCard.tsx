@@ -35,7 +35,7 @@ export const StatutoryProfileCard: React.FC<StatutoryProfileCardProps> = ({ prof
   return (
     <div className="flex flex-col gap-6">
       {/* Statutory Business Profile Card */}
-      <div className="bg-card border border-border rounded-xl p-6 sm:p-7 shadow-xs">
+      <div className="bg-card border border-border rounded-lg p-6 sm:p-7">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-border/80 mb-6">
           <div>
             <h2 className="text-base font-semibold text-foreground font-heading">
@@ -138,7 +138,7 @@ export const StatutoryProfileCard: React.FC<StatutoryProfileCardProps> = ({ prof
       {/* Quick Stats Grid - Computed from Profile Data */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* 3-Year Average Turnover */}
-        <div className="bg-card border border-border rounded-xl p-5 shadow-xs flex flex-col justify-between gap-3">
+        <div className="bg-card border border-border rounded-lg p-5 flex flex-col justify-between gap-3">
           <div>
             <span className="text-xs font-medium text-muted-foreground">
               3-Year Average Turnover
@@ -164,7 +164,7 @@ export const StatutoryProfileCard: React.FC<StatutoryProfileCardProps> = ({ prof
         </div>
 
         {/* Highest Single Contract */}
-        <div className="bg-card border border-border rounded-xl p-5 shadow-xs flex flex-col justify-between gap-3">
+        <div className="bg-card border border-border rounded-lg p-5 flex flex-col justify-between gap-3">
           <div>
             <span className="text-xs font-medium text-muted-foreground">
               Highest single contract
@@ -181,7 +181,7 @@ export const StatutoryProfileCard: React.FC<StatutoryProfileCardProps> = ({ prof
         </div>
 
         {/* Active Bank Solvency */}
-        <div className="bg-card border border-border rounded-xl p-5 shadow-xs flex flex-col justify-between gap-3">
+        <div className="bg-card border border-border rounded-lg p-5 flex flex-col justify-between gap-3">
           <div>
             <span className="text-xs font-medium text-muted-foreground">
               Active bank solvency
@@ -198,7 +198,7 @@ export const StatutoryProfileCard: React.FC<StatutoryProfileCardProps> = ({ prof
         </div>
 
         {/* Evidence Documents Linked */}
-        <div className="bg-card border border-border rounded-xl p-5 shadow-xs flex flex-col justify-between gap-3">
+        <div className="bg-card border border-border rounded-lg p-5 flex flex-col justify-between gap-3">
           <div>
             <span className="text-xs font-medium text-muted-foreground">
               Evidence documents linked

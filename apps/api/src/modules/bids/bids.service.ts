@@ -27,11 +27,6 @@ import {
   calculateDashboardMetrics,
   type DashboardMetricsResult,
 } from './application/bid-metrics.calculator.js';
-import {
-  buildTenderAmendments,
-  type TenderAmendmentItem,
-  type TenderAmendmentsResult,
-} from './application/tender-amendments.service.js';
 import { BidsRepository } from './bids.repository.js';
 import { BidsQueries } from './bids.queries.js';
 
@@ -59,8 +54,6 @@ export type {
   TenderMilestone,
   TenderDeadlinesResult,
   DashboardMetricsResult,
-  TenderAmendmentItem,
-  TenderAmendmentsResult,
 };
 
 @Injectable()
@@ -297,26 +290,5 @@ export class BidsService {
     const allBids = await this.queries.listAllBidsByOrg(orgId);
 
     return calculateDashboardMetrics(allBids);
-  }
-
-  /**
-   * Corrigendum / amendment notification and impact stream across monitored tenders.
-   */
-  public async getTenderAmendments(bidIdFilter?: string): Promise<TenderAmendmentsResult> {
-    const orgId = TenantContextHolder.get()?.organizationId || '';
-    if (!orgId) {
-      return {
-        organizationId: '',
-        totalAmendments: 0,
-        unreadCount: 0,
-        amendments: [],
-      };
-    }
-
-    const allBids = await this.queries.listAllBidsByOrg(orgId);
-    const corrDocs = await this.queries.listCorrigendumDocuments(orgId);
-    const allCompliance = await this.queries.listComplianceItemsByOrg(orgId);
-
-    return buildTenderAmendments(orgId, allBids, corrDocs, allCompliance, bidIdFilter);
   }
 }

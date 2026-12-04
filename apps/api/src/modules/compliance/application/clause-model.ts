@@ -248,12 +248,14 @@ interface StoredProvenance {
 
 /**
  * Stored row -> API clause projection. `conflictIds` lists every conflict the clause is part
- * of; the CONFLICT flag is shown only while one of them is unresolved.
+ * of; the CONFLICT flag is shown only while one of them is unresolved. `amended`: a stored
+ * corrigendum change acts on this clause (AMENDED flag).
  */
 export function toClause(
   row: ComplianceItem,
   conflictIds: string[] = [],
   hasUnresolvedConflict = false,
+  amended = false,
 ): Clause {
   const prov = (row.provenance ?? {}) as StoredProvenance;
   const attrs = {
@@ -267,6 +269,7 @@ export function toClause(
   if (quoteCheck === 'NOT_FOUND' && !flags.includes('QUOTE_NOT_FOUND'))
     flags.push('QUOTE_NOT_FOUND');
   if (hasUnresolvedConflict) flags.push('CONFLICT');
+  if (amended && !flags.includes('AMENDED')) flags.push('AMENDED');
   const confidence =
     typeof prov.confidenceScore === 'number' && Number.isFinite(prov.confidenceScore)
       ? prov.confidenceScore

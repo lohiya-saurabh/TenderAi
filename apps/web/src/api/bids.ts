@@ -4,6 +4,7 @@
  * CRUD operations and upload workflow for tender bid projects.
  */
 
+import type { CorrigendumChangesResponse } from '@tenderpulse/shared-types';
 import { apiGet, apiPost, apiDelete, type ApiResult, type RequestOptions } from '@/api/client.js';
 
 export type { ApiResult } from '@/api/client.js';
@@ -422,48 +423,23 @@ export function getRiskFindings(bidId: string): Promise<ApiResult<RiskFindingsRe
 }
 
 // ---------------------------------------------------------------------------
-// Corrigendum & Tender Amendment Notification Stream
+// Corrigendum diff
 // ---------------------------------------------------------------------------
 
-export interface TenderAmendmentItem {
-  id: string;
-  bidId: string;
-  tenderNumber: string;
-  tenderTitle: string;
-  tenderingAuthority: string;
-  corrigendumNumber: string | null;
-  documentId: string;
-  documentName: string;
-  publishedAt: string;
-  amendmentType:
-    | 'DEADLINE_EXTENSION'
-    | 'TECHNICAL_SPEC_CHANGE'
-    | 'EMD_AMENDMENT'
-    | 'ELIGIBILITY_REVISION'
-    | 'GENERAL_CLARIFICATION'
-    | 'UNCLASSIFIED';
-  summary: string | null;
-  impact: {
-    deadlineChanged: boolean | null;
-    previousDeadline: string | null;
-    revisedDeadline: string | null;
-    daysExtended: number | null;
-    affectedRequirementsCount: number;
-    requiresReEvaluation: boolean;
-  };
-  status: 'PROCESSED' | 'EVALUATED' | 'REQUIRES_CONFIRMATION' | 'RECEIVED';
+/** What the bid's corrigenda change in the tender, as last compared. */
+export function getCorrigendumChanges(
+  bidId: string,
+  signal?: AbortSignal,
+): Promise<ApiResult<CorrigendumChangesResponse>> {
+  return apiGet<CorrigendumChangesResponse>(
+    `/api/v1/bids/${encodeURIComponent(bidId)}/amendments`,
+    { signal },
+  );
 }
 
-export interface TenderAmendmentsResponse {
-  organizationId: string;
-  totalAmendments: number;
-  unreadCount: number;
-  amendments: TenderAmendmentItem[];
-}
-
-/** Get corrigendum / amendment notification and impact stream across monitored tenders */
-export function getTenderAmendments(bidId?: string): Promise<ApiResult<TenderAmendmentsResponse>> {
-  return apiGet<TenderAmendmentsResponse>(
-    `/api/v1/tenders/amendments${bidId ? `?bidId=${bidId}` : ''}`,
+/** Compares every extracted corrigendum with the tender clauses (AI; 503 when it fails). */
+export function compareCorrigenda(bidId: string): Promise<ApiResult<CorrigendumChangesResponse>> {
+  return apiPost<CorrigendumChangesResponse>(
+    `/api/v1/bids/${encodeURIComponent(bidId)}/amendments`,
   );
 }

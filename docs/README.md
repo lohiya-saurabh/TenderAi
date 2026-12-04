@@ -8,6 +8,7 @@ Start with the root [README](../README.md) for a quick start. The engineering ru
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | [PRODUCT.md](PRODUCT.md)           | What we build and for whom: bidder workflows, the company capability profile, MVP scope                              |
 | [DOMAIN.md](DOMAIN.md)             | Indian public procurement (tender anatomy, two-packet bidding, disqualification cases) and the ubiquitous language   |
+| [DESIGN.md](DESIGN.md)             | Visual direction (Ledger & Marker): palette, type, motion and the citation pin, implemented as tokens in `apps/web`  |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Services, code layout, the upload → outbox → queue → worker → completion flow, adapters, failure handling            |
 | [API.md](API.md)                   | Every HTTP route of the API and the internal AI worker routes                                                        |
 | [AI_PIPELINE.md](AI_PIPELINE.md)   | Extraction stages, the LangGraph workflow, the model rotation and rate limits, retrieval, human review, benchmarking |
@@ -43,6 +44,8 @@ Some ADRs cite documents that have since been merged into the guides:
 - [PIPELINE_DIAGNOSTICS_AND_BENCHMARK_AUDIT.md](audits/PIPELINE_DIAGNOSTICS_AND_BENCHMARK_AUDIT.md) — pipeline stages, the 30-obligation benchmark matrix, multi-tender hazards
 - [DOCUMENT_AGNOSTIC_GENERALIZATION_AUDIT.md](audits/DOCUMENT_AGNOSTIC_GENERALIZATION_AUDIT.md) — the move to LLM-only, document-agnostic extraction
 - [UI_AUDIT_2026-10-31.md](audits/UI_AUDIT_2026-10-31.md) — type scale, copy, and controls that faked success or showed invented values
+- [CORRIGENDUM_DIFF_2026-12-03.md](audits/CORRIGENDUM_DIFF_2026-12-03.md) — the regex corrigendum engine replaced by an LLM-only diff wired to the API and bid page
+- [REDESIGN_2026-12-04.md](audits/REDESIGN_2026-12-04.md) — the Ledger & Marker redesign of the landing page and workspace, and the accessibility fixes found on the way
 - [AI_PIPELINE_AUDIT_2026-10-31.md](audits/AI_PIPELINE_AUDIT_2026-10-31.md) — the pipeline checked against Invariant 5, the fixes and the benchmark
 
 ## Keeping docs current

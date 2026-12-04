@@ -17,6 +17,7 @@ import type { Response } from 'express';
 import { BidsService, type ListBidsQuery } from '@/modules/bids/bids.service.js';
 import { ComplianceService } from '@/modules/compliance/compliance.service.js';
 import { GetBidDecisionUseCase } from '@/modules/bids/application/GetBidDecisionUseCase.js';
+import { CorrigendumService } from '@/modules/bids/corrigendum.service.js';
 import { RequirePermission } from '@/common/security/decorators/permissions.decorator.js';
 import { Permissions } from '@/common/security/permissions.js';
 
@@ -26,6 +27,7 @@ export class BidsController {
     @Inject(BidsService) private readonly bidsService: BidsService,
     @Inject(ComplianceService) private readonly complianceService: ComplianceService,
     @Inject(GetBidDecisionUseCase) private readonly bidDecisionUseCase: GetBidDecisionUseCase,
+    @Inject(CorrigendumService) private readonly corrigendumService: CorrigendumService,
   ) {}
 
   @Get()
@@ -142,10 +144,19 @@ export class BidsController {
     return this.bidsService.getTenderDeadlines(id);
   }
 
+  /** What the bid's corrigenda change in the tender, as last compared. */
   @Get(':id/amendments')
   @RequirePermission(Permissions.BIDS_READ)
   async getAmendments(@Param('id') id: string) {
-    return this.bidsService.getTenderAmendments(id);
+    return this.corrigendumService.list(id);
+  }
+
+  /** Compares every extracted corrigendum with the tender clauses (AI, 503 when it fails). */
+  @Post(':id/amendments')
+  @HttpCode(200)
+  @RequirePermission(Permissions.BIDS_UPDATE)
+  async analyzeAmendments(@Param('id') id: string) {
+    return this.corrigendumService.analyze(id);
   }
 
   private toDecisionWire(decision: Awaited<ReturnType<GetBidDecisionUseCase['evaluate']>>) {

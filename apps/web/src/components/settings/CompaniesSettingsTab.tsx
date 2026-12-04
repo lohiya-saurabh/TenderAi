@@ -129,9 +129,7 @@ export const CompaniesSettingsTab: React.FC<CompaniesSettingsTabProps> = ({
                 <div
                   key={company.id}
                   className={`p-4 rounded-lg border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                    isSelected
-                      ? 'bg-primary/5 border-primary/40 shadow-xs'
-                      : 'bg-card border-border'
+                    isSelected ? 'bg-primary/5 border-primary/40' : 'bg-card border-border'
                   }`}
                 >
                   <div className="space-y-1 min-w-0">

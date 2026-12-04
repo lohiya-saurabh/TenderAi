@@ -21,7 +21,7 @@ export const BidPipelineCard: React.FC<BidPipelineCardProps> = ({
   const totalActive = stages.reduce((sum, s) => sum + s.count, 0);
 
   return (
-    <Card className="shadow-xs">
+    <Card>
       <CardHeader className="flex flex-row items-center justify-between pb-3">
         <div>
           <div className="flex items-center gap-2">
@@ -52,7 +52,7 @@ export const BidPipelineCard: React.FC<BidPipelineCardProps> = ({
                 className={cn(
                   'flex flex-col items-stretch gap-1 p-3 rounded-lg border text-left transition-all font-inherit cursor-pointer',
                   isSelected
-                    ? 'bg-accent text-accent-foreground border-primary shadow-xs ring-1 ring-primary/20'
+                    ? 'bg-accent text-accent-foreground border-primary ring-1 ring-primary/20'
                     : 'bg-card/60 border-border hover:bg-accent/40',
                   isEmpty && !isSelected && 'border-dashed bg-transparent',
                 )}
