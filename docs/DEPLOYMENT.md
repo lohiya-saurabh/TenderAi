@@ -62,6 +62,8 @@ terraform apply
 
 **Stage 0b.** A push to `main` skips stages 1–5 and goes straight to build and deploy only when all of these hold: it is a merge commit, its code is identical to the `develop` commit it merged (`git diff --quiet HEAD^2 HEAD`), and that commit has a successful `ci-cd.yml` run on `develop`. A squash or rebase merge, a direct push, a hotfix that exists only on `main`, or a `develop` commit whose run failed or never finished all run the full checks first. Build (6a/6b) never starts after a failed or cancelled check.
 
+**AI worker image.** `apps/ai/Dockerfile` installs CPU-only `torch`/`torchvision` from the PyTorch index before `requirements.txt`, so docling does not pull PyPI's default CUDA build (about 3 GB of GPU libraries Fargate cannot use; wheels drop from ~3.4 GB to ~0.5 GB). Stage 4 installs the same CPU build, then `requirements-dev.txt` (runtime plus pytest and ruff, which stay out of the image). For a GPU host (ECS on EC2 GPU instances; Fargate has no GPU), build with `--build-arg TORCH_VARIANT=cu128` or another CUDA variant: docling uses the GPU when torch sees one, while fastembed stays on CPU. Each image in 6b keeps its own GitHub Actions build cache (`scope` = the matrix id), so an unchanged dependency layer is reused instead of rebuilt.
+
 Stage 7 assumes an AWS role through GitHub OIDC (no static keys), then:
 
 1. syncs the SPA to S3 and invalidates CloudFront;

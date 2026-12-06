@@ -263,12 +263,16 @@ jobs:
         with:
           python-version: "3.11"
           cache: "pip"
-          cache-dependency-path: apps/ai/requirements.txt
+          cache-dependency-path: |
+            apps/ai/requirements.txt
+            apps/ai/requirements-dev.txt
 
+      # CPU torch first (as in apps/ai/Dockerfile), so docling does not pull the ~3 GB CUDA build.
       - name: Install AI Engine dependencies
         run: |
           pip install --upgrade pip
-          pip install -r apps/ai/requirements.txt
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install -r apps/ai/requirements-dev.txt
 
       - name: Run Complete AI Test Suite (Candidate Recall + LangGraph Workflows)
         run: |
@@ -432,8 +436,9 @@ jobs:
           tags: |
             ${{ steps.login-ecr.outputs.registry }}/${{ matrix.service.repo }}:${{ steps.set_tag.outputs.tag }}
             ${{ steps.login-ecr.outputs.registry }}/${{ matrix.service.repo }}:latest
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # One cache scope per image: a shared scope lets the three builds overwrite each other.
+          cache-from: type=gha,scope=${{ matrix.service.id }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service.id }}
 
   # ============================================================================
   # STAGE 7: Deploy Changes on AWS Production (Triggered on Merge to 'main')
