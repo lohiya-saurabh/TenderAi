@@ -71,7 +71,7 @@ Stage 7 assumes an AWS role through GitHub OIDC (no static keys), then:
 3. waits for them to stabilize;
 4. runs smoke tests.
 
-`playwright.yml` runs the browser tests and uploads the report. Branch protection and the OIDC role are set up with `scripts/setup-github-branch-rules.sh` and `scripts/setup-aws-github-oidc-role.sh`.
+`playwright.yml` runs the browser tests on PRs into `develop` and pushes to `develop` (not on `main`, which only receives code that passed there) and uploads the report. Branch protection and the OIDC role are set up with `scripts/setup-github-branch-rules.sh` and `scripts/setup-aws-github-oidc-role.sh`.
 
 **Branching.** Work lands on `develop`; `main` is only ever a merge from `develop` (see [CONTRIBUTING.md](../CONTRIBUTING.md)).
 
