@@ -1,9 +1,11 @@
 name: Playwright Tests
+# Browser tests run where changes land: PRs into develop and pushes to develop. A develop -> main
+# promotion carries code that already passed here, so main does not run them again.
 on:
   push:
-    branches: [main, master]
+    branches: [develop]
   pull_request:
-    branches: [main, master]
+    branches: [develop]
 jobs:
   test:
     timeout-minutes: 60
