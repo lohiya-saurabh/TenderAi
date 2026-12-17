@@ -6,6 +6,7 @@ import {
   createCompany as apiCreateCompany,
   type CreateCompanyInput,
 } from '@/api/companies.js';
+import type { ApiResult } from '@/api/client.js';
 
 export interface CompanyContextValue {
   companies: CompanyItem[];
@@ -15,7 +16,7 @@ export interface CompanyContextValue {
   error: string | null;
   setSelectedCompanyId: (id: string) => void;
   reloadCompanies: () => Promise<void>;
-  createCompany: (input: CreateCompanyInput) => Promise<CompanyItem | null>;
+  createCompany: (input: CreateCompanyInput) => Promise<ApiResult<CompanyItem>>;
 }
 
 export const CompanyContext = createContext<CompanyContextValue | undefined>(undefined);
@@ -24,7 +25,6 @@ const STORAGE_KEY_PREFIX = 'tenderpulse_active_company_';
 
 export const CompanyProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
-  const orgId = user?.organizationId || '';
 
   const [companies, setCompanies] = useState<CompanyItem[]>([]);
   const [selectedCompanyId, setSelectedCompanyIdState] = useState<string | null>(null);
@@ -94,31 +94,16 @@ export const CompanyProvider: React.FC<{ children: React.ReactNode }> = ({ child
   );
 
   const handleCreateCompany = useCallback(
-    async (input: CreateCompanyInput): Promise<CompanyItem | null> => {
+    async (input: CreateCompanyInput): Promise<ApiResult<CompanyItem>> => {
       const result = await apiCreateCompany(input);
-      if (result.ok && result.data) {
+      if (result.ok) {
         await reloadCompanies();
         setSelectedCompanyId(result.data.id);
-        return result.data;
       }
-      // Local optimistic addition for smooth UI
-      const optimistic: CompanyItem = {
-        id: `comp_${Date.now()}`,
-        organizationId: orgId,
-        legalName: input.legalName,
-        slug: input.slug ?? null,
-        gstin: input.gstin ?? null,
-        pan: input.pan ?? null,
-        udyamId: input.udyamId ?? null,
-        constitution: input.constitution ?? 'PRIVATE_LIMITED',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-      setCompanies((prev) => [optimistic, ...prev]);
-      setSelectedCompanyId(optimistic.id);
-      return optimistic;
+      // A refused create adds nothing: the caller shows the error.
+      return result;
     },
-    [orgId, reloadCompanies, setSelectedCompanyId],
+    [reloadCompanies, setSelectedCompanyId],
   );
 
   const selectedCompany: CompanyItem | null = useMemo(() => {
@@ -152,4 +137,3 @@ export const CompanyProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   return <CompanyContext.Provider value={value}>{children}</CompanyContext.Provider>;
 };
-

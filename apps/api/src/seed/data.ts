@@ -252,6 +252,17 @@ export const DEMO_USERS: DemoUser[] = [
     organizationId: 'org_acme_infra_001',
     organizationName: 'Acme Infrastructure Solutions Ltd.',
   },
+  {
+    // The only demo role that may add companies and manage the company profile.
+    id: 'usr_admin_04',
+    email: 'admin@acme.com',
+    password: 'Password123!',
+    name: 'Ananya Iyer',
+    role: 'admin',
+    permissions: [],
+    organizationId: 'org_acme_infra_001',
+    organizationName: 'Acme Infrastructure Solutions Ltd.',
+  },
 ];
 
 // ─── Enterprise Company Capability Profile Seed ─────────────────────────
