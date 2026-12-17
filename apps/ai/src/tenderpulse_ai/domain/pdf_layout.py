@@ -95,7 +95,11 @@ def _render_ruled_tables(path: Path, texts: list[str], ruled: set[int]) -> list[
                     for table in page.find_tables():
                         rows = [[_cell(c) for c in row] for row in table.extract()]
                         rows = [r for r in rows if any(r)]
-                        if rows and max(len(r) for r in rows) >= 2:
+                        if (
+                            rows
+                            and max(len(r) for r in rows) >= 2
+                            and _keeps_all_words(page, table.bbox, rows)
+                        ):
                             tables.append((table.bbox, rows))
                 page_tables.append(tables)
 
@@ -111,6 +115,14 @@ def _render_ruled_tables(path: Path, texts: list[str], ruled: set[int]) -> list[
             "Ruled-table rendering failed for %s (%s); using PDFium text.", path.name, exc
         )
         return texts
+
+
+def _keeps_all_words(page, bbox, rows: list[list[str]]) -> bool:
+    """A table whose columns are not ruled can come back with empty cells while its figures
+    sit between the rules. Rendering it would drop those words, so it is kept only when
+    every word printed inside its box is in some cell; otherwise the region stays as text."""
+    cells = " ".join(" ".join(row) for row in rows)
+    return all(w["text"] in cells for w in page.within_bbox(bbox).extract_words())
 
 
 def _join_rows_split_by_page_break(doc, page_tables) -> None:

@@ -187,7 +187,7 @@ Read a row as: **why** the function exists (the problem it solves), **in** (its 
 `extract_layout_pages(pdf_path, OCR_LANGUAGES)` returns one string per physical page:
 
 1. **PDFium text layer** for every page.
-2. **Ruled tables, row by row.** PDFium reads a ruled multi-column table column by column, which interleaves the cells of neighbouring columns. For pages with a text layer (at least 20 characters) and ruling lines, pdfplumber re-renders each table as `cell | cell | cell`. A table row that continues across a page break is joined.
+2. **Ruled tables, row by row.** PDFium reads a ruled multi-column table column by column, which interleaves the cells of neighbouring columns. For pages with a text layer (at least 20 characters) and ruling lines, pdfplumber re-renders each table as `cell | cell | cell`. A table is used only when every word printed inside its box appears in some cell: tables whose value columns are not ruled (figures between the rules come back as empty cells) and boxed prose detected as a table keep their region as plain text instead of losing words. A table row that continues across a page break is joined.
 3. **OCR for image-only pages** (fewer than 20 characters of text). Pages are rendered at 300 DPI in greyscale, one at a time, because PDFium rendering is not thread-safe. Tesseract then OCRs them in up to 4 parallel processes.
 
 Every step degrades gracefully: without pdfplumber or the `tesseract` binary, the plain PDFium text is returned.
