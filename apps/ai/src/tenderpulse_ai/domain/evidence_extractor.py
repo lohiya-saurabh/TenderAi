@@ -61,7 +61,9 @@ TEXT_ATTRIBUTES = (
 AMOUNT_ATTRIBUTES = ("net_worth", "contract_value", "completed_value")
 # Pages per model call: annual reports run to hundreds of pages, more than one call holds.
 EVIDENCE_WINDOW_PAGES = 8
-SCALE_WORDS = ("crore", "lakh", "million", "billion")
+SCALE = re.compile(r"\b(crores?|cr|lakhs?|lacs?|million|mn|billion|bn)\b")
+CURRENCY = re.compile(r"(rs\.?|inr|₹|rupees)")
+NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 # Facts that describe one record (a project, a certificate, a CA certificate) are taken together
 # from one window: mixing a project from one page with a client from another invents a record.
 RECORD_GROUPS = (
@@ -97,8 +99,8 @@ SYSTEM_PROMPT = (
     "- In a table, 'amount' is the figure in the cell and 'verbatim_quote' is that table row; when the "
     "figure carries no unit, copy the unit from the row label or column/table header into 'unit' "
     "(e.g. 'Rs. crore', 'in lakhs').\n"
-    "- When the document states standalone and consolidated figures, set 'basis' to the one printed "
-    "(STANDALONE or CONSOLIDATED).\n"
+    "- Set 'basis' to STANDALONE or CONSOLIDATED whenever the figure's row, table, statement or page "
+    "title says which (e.g. 'Statement of Consolidated Financial Results').\n"
     "- You may see only some pages of a longer document: report what these pages state.\n"
     "Example: the table row 'Revenue from operations (Rs. in lakhs) 12,345 10,987' under the header "
     "'FY 2024-25 FY 2023-24' gives two turnover_by_fy entries, {financial_year: 'FY 2024-25', amount: "
@@ -110,7 +112,8 @@ SYSTEM_PROMPT = (
     '  "evidence_category": "FINANCIAL_TURNOVER" | "PROJECT_EXPERIENCE" | "CERTIFICATION" | '
     '"REGISTRATION" | "GENERAL",\n'
     '  "attributes": [{"name": <one of: ' + ", ".join(TEXT_ATTRIBUTES + AMOUNT_ATTRIBUTES) + ">, "
-    '"value": "as written", "unit": "only for amounts without one", "page_number": int, '
+    '"value": "as written", "unit": "only for amounts without one", "basis": "STANDALONE | '
+    'CONSOLIDATED, for amounts, only when stated", "page_number": int, '
     '"verbatim_quote": "..."}],\n'
     '  "turnover_by_fy": [{"financial_year": "as written, e.g. 2023-24", "amount": "as written, e.g. '
     'Rs. 320.50 Crore", "unit": "only when the amount has none", "basis": "STANDALONE | '
@@ -160,13 +163,20 @@ def _crores(amount_text: str) -> float | None:
 
 
 def _amount_crores(entry: dict[str, Any], amount: Any, page: str) -> float | None:
-    """Crores for an amount, applying the unit the model copied from a header on the same page."""
-    text = str(amount)
+    """Crores for an amount as 'Rs. <figure> <scale>'. The scale comes from the amount itself
+    or from the unit the model copied from a header printed on the same page. A bare figure
+    with neither a scale nor a currency is dropped: reading it as rupees would be a guess."""
+    text = _norm(amount)
+    number = NUMBER.search(text)
+    if not number:
+        return None
     unit = _norm(entry.get("unit"))
-    if unit and unit in page and not any(w in _norm(text) for w in SCALE_WORDS):
-        scale = next((w for w in SCALE_WORDS if w in unit), "")
-        text = f"Rs. {text} {scale}".strip()
-    return _crores(text)
+    if unit and unit not in page:
+        unit = ""
+    scale = next((m.group(1) for m in map(SCALE.search, (text, unit)) if m), None)
+    if scale is None and not CURRENCY.search(f"{text} {unit}"):
+        return None
+    return _crores(f"Rs. {number.group(0)} {scale or ''}".strip())
 
 
 def financial_year(label: str) -> str:
@@ -221,6 +231,7 @@ def parse_evidence_response(data: dict[str, Any], pages: list[NormalizedPage]) -
             attrs[name] = str(value).strip()
         elif (
             name in AMOUNT_ATTRIBUTES
+            and str(entry.get("basis") or "").upper() != "CONSOLIDATED"
             and (crores := _amount_crores(entry, value, page_text[page])) is not None
         ):
             attrs[f"{name}_inr_cr"] = crores
