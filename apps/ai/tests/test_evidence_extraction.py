@@ -321,7 +321,7 @@ async def test_table_unit_from_header_scales_amounts_and_skips_consolidated(
     turnover = result.extracted_attributes["turnover_by_fy"]
     assert turnover["2022-23"] == 4419.0 and turnover["2023-24"] == 5122.0
     assert "2021-22" not in turnover  # consolidated
-    assert turnover["2020-21"] < 0.01
+    assert "2020-21" not in turnover  # bare figure, its unit is not on the page
 
 
 @pytest.mark.asyncio
@@ -424,3 +424,36 @@ def test_record_facts_come_together_from_one_window():
     assert merged["project_name"] == "Road A"
     assert "client_name" not in merged and "contract_value_inr_cr" not in merged
     assert merged["cin"] == "L00000XX2000PLC000000"  # single facts still merge
+
+
+def test_trailing_scale_words_and_bare_figures():
+    page = "(ii) Turnover (in Rs.) - 60,518.81 Million INR (Standalone) 50,561.82 Million INR"
+    answer = {
+        "evidence_category": "FINANCIAL_TURNOVER",
+        "attributes": [
+            {"name": "net_worth", "value": "28,847", "page_number": 1, "verbatim_quote": page},
+            {
+                "name": "net_worth",
+                "value": "50,561.82 Million INR",
+                "basis": "CONSOLIDATED",
+                "page_number": 1,
+                "verbatim_quote": page,
+            },
+        ],
+        "turnover_by_fy": [
+            {
+                "financial_year": "2024-25",
+                "amount": "60,518.81 Million INR",
+                "basis": "STANDALONE",
+                "page_number": 1,
+                "verbatim_quote": page,
+            },
+        ],
+    }
+    attrs = parse_evidence_response(
+        {"choices": [{"message": {"content": json.dumps(answer)}}]},
+        [NormalizedPage(page_number=1, text=page + " Net worth 28,847")],
+    )
+    assert attrs["turnover_by_fy"] == {"2024-25": 6051.88}
+    # The bare figure has no unit or currency; the other is consolidated.
+    assert "net_worth_inr_cr" not in attrs
