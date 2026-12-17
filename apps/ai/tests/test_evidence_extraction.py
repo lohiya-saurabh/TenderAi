@@ -7,6 +7,8 @@ from tenderpulse_ai.config import settings
 from tenderpulse_ai.domain.evidence_extractor import (
     CompanyEvidenceExtractionRequest,
     CompanyEvidenceExtractor,
+    merge_window_attributes,
+    parse_evidence_response,
 )
 from tenderpulse_ai.main import app
 from tenderpulse_ai.pipeline import NormalizedPage
@@ -248,3 +250,177 @@ async def test_api_evidence_extract_endpoint_unauthorized():
             headers={"X-Internal-Service-Key": "wrong-key"},
         )
         assert res.status_code == 401
+
+
+class PagedModel:
+    """Answers each window from the page numbers in its prompt; records every prompt."""
+
+    def __init__(self, answers: dict[int, list]):
+        self.answers = answers  # first page of a window -> answers for successive calls
+        self.prompts: list[str] = []
+
+    async def complete_structured(self, system_prompt, user_prompt, parse, max_retries=1):
+        self.prompts.append(user_prompt)
+        first = min(p for p in self.answers if f'page="{p}"' in user_prompt)
+        answer = self.answers[first].pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return parse({"choices": [{"message": {"content": json.dumps(answer)}}]})
+
+
+RATING_TABLE = (
+    "Key financial indicators (audited)\n"
+    "Standalone FY2023 FY2024 9M FY2025\n"
+    "Operating income (Rs. crore) 4,419 5,122 4,079\n"
+)
+ROW = "Operating income (Rs. crore) 4,419 5,122 4,079"
+
+
+def _turnover(year, amount, **extra):
+    return {
+        "financial_year": year,
+        "amount": amount,
+        "page_number": 1,
+        "verbatim_quote": ROW,
+        **extra,
+    }
+
+
+def _paged_request(ctx, texts: dict[int, str]):
+    return CompanyEvidenceExtractionRequest(
+        security_context=ctx,
+        organization_id="org_test_1",
+        company_id="comp_test_1",
+        evidence_document_id="ev_doc_003",
+        file_name="report.pdf",
+        evidence_type="OTHER",
+        pages=[NormalizedPage(page_number=n, text=t) for n, t in texts.items()],
+    )
+
+
+@pytest.mark.asyncio
+async def test_table_unit_from_header_scales_amounts_and_skips_consolidated(
+    sample_security_context,
+):
+    model = ScriptedJsonModel(
+        {
+            "evidence_category": "FINANCIAL_TURNOVER",
+            "attributes": [],
+            "turnover_by_fy": [
+                _turnover("FY2023", "4,419", unit="Rs. crore", basis="STANDALONE"),
+                _turnover("FY2024", "5,122", unit="Rs. crore"),
+                _turnover("FY2022", "4,079", unit="Rs. crore", basis="CONSOLIDATED"),
+                # A unit the page does not print is not applied, so the bare figure is rupees.
+                _turnover("FY2021", "4,079", unit="Rs. lakh"),
+            ],
+        }
+    )
+    request = _request(sample_security_context, "ev_doc_003", "r.pdf", "OTHER", RATING_TABLE)
+    result = await CompanyEvidenceExtractor(llm_client=model).extract(request)
+
+    turnover = result.extracted_attributes["turnover_by_fy"]
+    assert turnover["2022-23"] == 4419.0 and turnover["2023-24"] == 5122.0
+    assert "2021-22" not in turnover  # consolidated
+    assert turnover["2020-21"] < 0.01
+
+
+@pytest.mark.asyncio
+async def test_long_documents_are_read_in_windows_and_merged_in_page_order(
+    sample_security_context,
+):
+    texts = {n: f"Page {n} narrative." for n in range(1, 18)}
+    texts[3] = "Registered name: H Test Infra Limited"
+    texts[12] = "Registered name: Other Name Limited"
+    model = PagedModel(
+        {
+            1: [
+                {
+                    "evidence_category": "GENERAL",
+                    "attributes": [
+                        _attr("registered_name", "H Test Infra Limited", texts[3], page=3)
+                    ],
+                }
+            ],
+            9: [
+                {
+                    "evidence_category": "REGISTRATION",
+                    "attributes": [
+                        _attr("registered_name", "Other Name Limited", texts[12], page=12)
+                    ],
+                }
+            ],
+            17: [RuntimeError("all providers rate-limited")],
+        }
+    )
+    result = await CompanyEvidenceExtractor(llm_client=model).extract(
+        _paged_request(sample_security_context, texts)
+    )
+
+    assert len(model.prompts) == 3  # pages 1-8, 9-16, 17
+    assert result.status == "COMPLETED"
+    attrs = result.extracted_attributes
+    assert attrs["registered_name"] == "H Test Infra Limited"  # earliest page wins
+    assert attrs["evidence_category"] == "REGISTRATION"
+    assert attrs["failed_pages"] == [17]
+
+
+@pytest.mark.asyncio
+async def test_turnover_page_without_figures_is_asked_once_more(sample_security_context):
+    empty = {"evidence_category": "FINANCIAL_TURNOVER", "attributes": [], "turnover_by_fy": []}
+    full = {**empty, "turnover_by_fy": [_turnover("FY2024", "5,122", unit="Rs. crore")]}
+    model = PagedModel({1: [empty, full]})
+    result = await CompanyEvidenceExtractor(llm_client=model).extract(
+        _paged_request(sample_security_context, {1: RATING_TABLE})
+    )
+
+    assert len(model.prompts) == 2
+    assert result.extracted_attributes["turnover_by_fy"] == {"2023-24": 5122.0}
+
+
+def test_year_labels_merge_into_one_financial_year_and_part_years_are_skipped():
+    page = "Revenue from operations 6,051.88 crore for the year ended March 31, 2025. " + ROW
+    answer = {
+        "evidence_category": "FINANCIAL_TURNOVER",
+        "attributes": [],
+        "turnover_by_fy": [
+            {
+                "financial_year": "FY 2024-25",
+                "amount": "6,051.88 crore",
+                "page_number": 1,
+                "verbatim_quote": "Revenue from operations 6,051.88 crore",
+            },
+            {
+                "financial_year": "March 31, 2025",
+                "amount": "4,079",
+                "unit": "Rs. crore",
+                "page_number": 1,
+                "verbatim_quote": ROW,
+            },
+            _turnover("9M FY2025", "4,079", unit="Rs. crore"),
+        ],
+    }
+    attrs = parse_evidence_response(
+        {"choices": [{"message": {"content": json.dumps(answer)}}]},
+        [NormalizedPage(page_number=1, text=page)],
+    )
+    assert attrs["turnover_by_fy"] == {"2024-25": 6051.88}
+
+
+def test_record_facts_come_together_from_one_window():
+    project_a = {
+        "evidence_category": "PROJECT_EXPERIENCE",
+        "project_name": "Road A",
+        "_sources": {"project_name": 3},
+    }
+    project_b = {
+        "evidence_category": "PROJECT_EXPERIENCE",
+        "client_name": "Client B",
+        "contract_value_inr_cr": 120.0,
+        "cin": "L00000XX2000PLC000000",
+        "_sources": {"client_name": 12, "contract_value": 12, "cin": 12},
+    }
+    merged = merge_window_attributes([project_a, project_b])
+
+    assert merged["project_name"] == "Road A"
+    assert "client_name" not in merged and "contract_value_inr_cr" not in merged
+    assert merged["cin"] == "L00000XX2000PLC000000"  # single facts still merge
