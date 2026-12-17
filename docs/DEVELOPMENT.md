@@ -39,7 +39,7 @@ Then set this in `.env`:
 DATABASE_URL=postgresql://tenderpulse:tenderpulse_dev_password@localhost:5432/tenderpulse_db
 ```
 
-The API applies pending migrations on startup. `SEED_DEMO_DATA=true` loads demo users, a company profile and bids on an empty database. The `npm run db:*` commands are in [DATABASE.md](DATABASE.md) §6.
+The API applies pending migrations on startup. `SEED_DEMO_DATA=true` loads demo users, a company profile and bids on an empty database. The demo users (password in `apps/api/src/seed/data.ts`) are `admin@acme.com` (ADMIN: the only demo role that can add companies and manage the company profile), `bidmanager@acme.com` (BID_MANAGER), `compliance@acme.com` and `auditor@acme.com`. The `npm run db:*` commands are in [DATABASE.md](DATABASE.md) §6.
 
 ## 4. Queues and storage
 

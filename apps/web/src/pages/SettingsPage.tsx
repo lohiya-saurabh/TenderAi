@@ -86,6 +86,7 @@ export const SettingsPage: React.FC = () => {
   const [newCompanyName, setNewCompanyName] = useState('');
   const [newGstin, setNewGstin] = useState('');
   const [isSubmittingCompany, setIsSubmittingCompany] = useState(false);
+  const [companyError, setCompanyError] = useState<string | null>(null);
 
   // Billing & Subscription state
   const [subscription, setSubscription] = useState<SubscriptionView | null>(null);
@@ -216,15 +217,22 @@ export const SettingsPage: React.FC = () => {
     if (!newCompanyName.trim()) return;
 
     setIsSubmittingCompany(true);
+    setCompanyError(null);
     try {
-      const created = await createCompany({
+      const result = await createCompany({
         legalName: newCompanyName.trim(),
         gstin: newGstin.trim() || undefined,
       });
-      if (created) {
+      if (result.ok) {
         setNewCompanyName('');
         setNewGstin('');
         setIsAddingCompany(false);
+      } else {
+        setCompanyError(
+          result.error.status === 403
+            ? 'Only an admin can add companies.'
+            : result.error.message || 'The company could not be added.',
+        );
       }
     } finally {
       setIsSubmittingCompany(false);
@@ -380,6 +388,7 @@ export const SettingsPage: React.FC = () => {
             newCompanyName={newCompanyName}
             newGstin={newGstin}
             isSubmittingCompany={isSubmittingCompany}
+            companyError={companyError}
             onSetIsAddingCompany={setIsAddingCompany}
             onSetNewCompanyName={setNewCompanyName}
             onSetNewGstin={setNewGstin}

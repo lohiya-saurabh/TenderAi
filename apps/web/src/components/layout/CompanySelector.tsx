@@ -45,6 +45,7 @@ export const CompanySelector: React.FC = () => {
   const [name, setName] = useState('');
   const [gstin, setGstin] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
 
   const current = selectedCompany?.legalName || 'Select a company';
 
@@ -52,15 +53,22 @@ export const CompanySelector: React.FC = () => {
     e.preventDefault();
     if (!name.trim()) return;
     setSubmitting(true);
+    setCreateError(null);
     try {
-      const created = await createCompany({
+      const result = await createCompany({
         legalName: name.trim(),
         gstin: gstin.trim() || undefined,
       });
-      if (created) {
+      if (result.ok) {
         setName('');
         setGstin('');
         setAdding(false);
+      } else {
+        setCreateError(
+          result.error.status === 403
+            ? 'Only an admin can add companies.'
+            : result.error.message || 'The company could not be added.',
+        );
       }
     } finally {
       setSubmitting(false);
@@ -165,6 +173,11 @@ export const CompanySelector: React.FC = () => {
                 disabled={submitting}
               />
             </div>
+            {createError && (
+              <p role="alert" className="text-xs text-destructive">
+                {createError}
+              </p>
+            )}
             <DialogFooter className="gap-2">
               <Button
                 type="button"
