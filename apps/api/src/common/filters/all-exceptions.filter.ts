@@ -27,6 +27,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
       const exResponse = exception.getResponse();
       message =
         typeof exResponse === 'string' ? exResponse : (exResponse as { message: string }).message;
+    } else if (exception instanceof Error && 'status' in exception && exception.status === 413) {
+      // Raised by the JSON body parser before any handler runs.
+      status = HttpStatus.PAYLOAD_TOO_LARGE;
+      message = 'The request is too large.';
     } else if (exception instanceof Error) {
       status = HttpStatus.INTERNAL_SERVER_ERROR;
       message = exception.message;
