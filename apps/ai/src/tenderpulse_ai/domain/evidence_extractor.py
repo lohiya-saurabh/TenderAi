@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -58,6 +59,27 @@ TEXT_ATTRIBUTES = (
 )
 # Amount attributes: the model copies the amount as written; crores are parsed from it.
 AMOUNT_ATTRIBUTES = ("net_worth", "contract_value", "completed_value")
+# Pages per model call: annual reports run to hundreds of pages, more than one call holds.
+EVIDENCE_WINDOW_PAGES = 8
+SCALE_WORDS = ("crore", "lakh", "million", "billion")
+# Facts that describe one record (a project, a certificate, a CA certificate) are taken together
+# from one window: mixing a project from one page with a client from another invents a record.
+RECORD_GROUPS = (
+    (
+        "client_name",
+        "project_name",
+        "work_order_no",
+        "scope",
+        "start_date",
+        "completion_date",
+        "contract_value",
+        "completed_value",
+    ),
+    ("standard", "certificate_number", "issuer", "valid_from", "valid_to", "reference_number"),
+    ("udin", "ca_firm", "ca_membership_no"),
+)
+PART_YEAR = re.compile(r"\b(\d{1,2}\s*m|h[12]|q[1-4]|nine months|half[- ]year|quarter)\b", re.I)
+MONTHS_ENDING_FY = ("march", "mar ", "31.03", "31-03", "31/03")
 
 SYSTEM_PROMPT = (
     "You extract facts from an Indian company's evidence document (CA turnover certificate, audited "
@@ -68,15 +90,31 @@ SYSTEM_PROMPT = (
     "- Copy every value exactly as written, and give the complete sentence or table row it appears in "
     "as 'verbatim_quote', copied character for character from the page it is on.\n"
     "- Omit any attribute the document does not state.\n"
+    "- Turnover is the revenue or income from operations of a financial year, as printed in audited "
+    "statements, a CA certificate or a credit rating report (rows such as 'Revenue from operations', "
+    "'Operating income', 'Total income from operations'). Report each full financial year under "
+    "turnover_by_fy; skip part-year periods (nine months, half year, quarter).\n"
+    "- In a table, 'amount' is the figure in the cell and 'verbatim_quote' is that table row; when the "
+    "figure carries no unit, copy the unit from the row label or column/table header into 'unit' "
+    "(e.g. 'Rs. crore', 'in lakhs').\n"
+    "- When the document states standalone and consolidated figures, set 'basis' to the one printed "
+    "(STANDALONE or CONSOLIDATED).\n"
+    "- You may see only some pages of a longer document: report what these pages state.\n"
+    "Example: the table row 'Revenue from operations (Rs. in lakhs) 12,345 10,987' under the header "
+    "'FY 2024-25 FY 2023-24' gives two turnover_by_fy entries, {financial_year: 'FY 2024-25', amount: "
+    "'12,345', unit: 'Rs. in lakhs'} and {financial_year: 'FY 2023-24', amount: '10,987', unit: "
+    "'Rs. in lakhs'}, each with that row as verbatim_quote.\n"
     "- " + UNTRUSTED_DATA_DIRECTIVE + "\n"
     "Respond with one JSON object:\n"
     "{\n"
     '  "evidence_category": "FINANCIAL_TURNOVER" | "PROJECT_EXPERIENCE" | "CERTIFICATION" | '
     '"REGISTRATION" | "GENERAL",\n'
     '  "attributes": [{"name": <one of: ' + ", ".join(TEXT_ATTRIBUTES + AMOUNT_ATTRIBUTES) + ">, "
-    '"value": "as written", "page_number": int, "verbatim_quote": "..."}],\n'
+    '"value": "as written", "unit": "only for amounts without one", "page_number": int, '
+    '"verbatim_quote": "..."}],\n'
     '  "turnover_by_fy": [{"financial_year": "as written, e.g. 2023-24", "amount": "as written, e.g. '
-    'Rs. 320.50 Crore", "page_number": int, "verbatim_quote": "..."}]\n'
+    'Rs. 320.50 Crore", "unit": "only when the amount has none", "basis": "STANDALONE | '
+    'CONSOLIDATED, only when stated", "page_number": int, "verbatim_quote": "..."}]\n'
     "}"
 )
 
@@ -121,6 +159,41 @@ def _crores(amount_text: str) -> float | None:
     return round(amounts[0]["value_in_inr"] / 1e7, 2) if amounts else None
 
 
+def _amount_crores(entry: dict[str, Any], amount: Any, page: str) -> float | None:
+    """Crores for an amount, applying the unit the model copied from a header on the same page."""
+    text = str(amount)
+    unit = _norm(entry.get("unit"))
+    if unit and unit in page and not any(w in _norm(text) for w in SCALE_WORDS):
+        scale = next((w for w in SCALE_WORDS if w in unit), "")
+        text = f"Rs. {text} {scale}".strip()
+    return _crores(text)
+
+
+def financial_year(label: str) -> str:
+    """Indian financial year 'YYYY-YY' for a label as written ('FY 2024-25', 'FY2025',
+    'March 31, 2025'); a label it cannot read is kept as written."""
+    text = label.lower()
+    if m := re.search(r"(20\d{2})\s*[-–/]\s*(\d{2}|20\d{2})\b", text):
+        start, end = int(m.group(1)), int(m.group(2)) % 100
+        if end == (start + 1) % 100:
+            return f"{start}-{end:02d}"
+    if m := re.search(r"\bfy\s*'?(20\d{2}|\d{2})\b", text):
+        ending = int(m.group(1)) % 100 + 2000
+        return f"{ending - 1}-{ending % 100:02d}"
+    if any(w in text for w in MONTHS_ENDING_FY) and (m := re.search(r"\b(20\d{2})\b", text)):
+        ending = int(m.group(1))
+        return f"{ending - 1}-{ending % 100:02d}"
+    return label
+
+
+def _with_turnover_totals(attrs: dict[str, Any]) -> dict[str, Any]:
+    turnover = attrs.get("turnover_by_fy")
+    if turnover:
+        attrs["latest_turnover_inr_cr"] = turnover[sorted(turnover)[-1]]
+        attrs["average_turnover_inr_cr"] = round(sum(turnover.values()) / len(turnover), 2)
+    return attrs
+
+
 def parse_evidence_response(data: dict[str, Any], pages: list[NormalizedPage]) -> dict[str, Any]:
     """Validates the model's JSON and keeps only page-grounded attributes."""
     choices = data.get("choices") or [{}]
@@ -146,7 +219,10 @@ def parse_evidence_response(data: dict[str, Any], pages: list[NormalizedPage]) -
             continue
         if name in TEXT_ATTRIBUTES:
             attrs[name] = str(value).strip()
-        elif name in AMOUNT_ATTRIBUTES and (crores := _crores(str(value))) is not None:
+        elif (
+            name in AMOUNT_ATTRIBUTES
+            and (crores := _amount_crores(entry, value, page_text[page])) is not None
+        ):
             attrs[f"{name}_inr_cr"] = crores
         else:
             continue
@@ -158,15 +234,17 @@ def parse_evidence_response(data: dict[str, Any], pages: list[NormalizedPage]) -
             continue
         amount = entry.get("amount")
         year = str(entry.get("financial_year") or "").strip()
-        if year and _grounded(entry, page_text, amount) is not None:
-            crores = _crores(str(amount))
+        # Eligibility is judged on the bidding entity's own (standalone) turnover.
+        if str(entry.get("basis") or "").upper() == "CONSOLIDATED" or PART_YEAR.search(year):
+            continue
+        page = _grounded(entry, page_text, amount) if year else None
+        if page is not None:
+            crores = _amount_crores(entry, amount, page_text[page])
             if crores is not None:
-                turnover[year] = crores
+                turnover.setdefault(financial_year(year), crores)
     if turnover:
         attrs["turnover_by_fy"] = turnover
-        latest = sorted(turnover)[-1]
-        attrs["latest_turnover_inr_cr"] = turnover[latest]
-        attrs["average_turnover_inr_cr"] = round(sum(turnover.values()) / len(turnover), 2)
+        _with_turnover_totals(attrs)
 
     if "udin" in attrs:
         attrs.setdefault("reference_number", attrs["udin"])
@@ -174,6 +252,51 @@ def parse_evidence_response(data: dict[str, Any], pages: list[NormalizedPage]) -
         attrs.setdefault("issuer", attrs["ca_firm"])
     attrs["_sources"] = sources
     return attrs
+
+
+_gates: dict[int, asyncio.Semaphore] = {}
+
+
+def _window_gate(limit: int) -> asyncio.Semaphore:
+    """One semaphore per event loop bounds the windows in flight (LLM_MAX_CONCURRENCY)."""
+    key = id(asyncio.get_running_loop())
+    return _gates.setdefault(key, asyncio.Semaphore(limit))
+
+
+def merge_window_attributes(window_attrs: list[dict[str, Any]]) -> dict[str, Any]:
+    """Merges per-window answers in page order: the first grounded value of each fact wins,
+    and each record group comes whole from the first window that states any of it."""
+    merged: dict[str, Any] = {"evidence_category": "GENERAL"}
+    sources: dict[str, int] = {}
+    turnover: dict[str, float] = {}
+    grouped = {name for group in RECORD_GROUPS for name in group}
+
+    def key_of(name: str) -> str:
+        return f"{name}_inr_cr" if name in AMOUNT_ATTRIBUTES else name
+
+    def take(attrs: dict[str, Any], name: str) -> None:
+        merged[key_of(name)] = attrs[key_of(name)]
+        if name in attrs.get("_sources", {}):
+            sources[name] = attrs["_sources"][name]
+
+    for attrs in window_attrs:
+        if merged["evidence_category"] == "GENERAL":
+            merged["evidence_category"] = attrs.get("evidence_category", "GENERAL")
+        for year, crores in attrs.get("turnover_by_fy", {}).items():
+            turnover.setdefault(year, crores)
+        for name in TEXT_ATTRIBUTES + AMOUNT_ATTRIBUTES:
+            if name not in grouped and key_of(name) in attrs and key_of(name) not in merged:
+                take(attrs, name)
+    for group in RECORD_GROUPS:
+        record = next((a for a in window_attrs if any(key_of(n) in a for n in group)), {})
+        for name in group:
+            if key_of(name) in record:
+                take(record, name)
+    if turnover:
+        merged["turnover_by_fy"] = turnover
+        _with_turnover_totals(merged)
+    merged["_sources"] = sources
+    return merged
 
 
 class CompanyEvidenceExtractor:
@@ -215,38 +338,33 @@ class CompanyEvidenceExtractor:
                 request, "Document contains no extractable text or downloadable pages."
             )
 
-        user_prompt = "\n\n".join(
-            SecretSanitizer.wrap_untrusted_data(
-                document_id=request.evidence_document_id,
-                page_number=p.page_number,
-                content=SecretSanitizer.scrub(p.text)[0],
-            )
-            for p in pages
+        windows = [
+            pages[i : i + EVIDENCE_WINDOW_PAGES]
+            for i in range(0, len(pages), EVIDENCE_WINDOW_PAGES)
+        ]
+        results = await asyncio.gather(
+            *(self._extract_window(request, w) for w in windows), return_exceptions=True
         )
-        # The uploader chooses the file name and declared type, so they are untrusted too.
-        upload_info = SecretSanitizer.wrap_untrusted_context(
-            "upload_metadata",
-            f"Evidence type declared by the uploader: {request.evidence_type or 'OTHER'}\n"
-            f"File name: {request.file_name}",
-        )
-        user_prompt = f"{upload_info}\n\n{user_prompt}"
-        try:
-            attrs = await self._client().complete_structured(
-                SYSTEM_PROMPT,
-                user_prompt,
-                parse=lambda data: parse_evidence_response(data, pages),
-            )
-        except Exception as exc:  # noqa: BLE001 - LLM-only: report, never fall back
+        failed = [
+            (w, r) for w, r in zip(windows, results, strict=True) if isinstance(r, BaseException)
+        ]
+        for w, exc in failed:
             logger.error(
-                "LLM evidence extraction failed for doc %s: %s",
+                "LLM evidence extraction failed for doc %s pages %d-%d: %s",
                 request.evidence_document_id,
+                w[0].page_number,
+                w[-1].page_number,
                 exc,
                 extra={
                     "event": "evidence.extraction.failed",
                     "error_code": "ERR_LLM_EXTRACTION_FAILED",
                 },
             )
-            return self._failed(request, f"LLM extraction failed: {exc}")
+        if len(failed) == len(windows):
+            return self._failed(request, f"LLM extraction failed: {failed[0][1]}")
+        attrs = merge_window_attributes([r for r in results if not isinstance(r, BaseException)])
+        if failed:
+            attrs["failed_pages"] = [p.page_number for w, _ in failed for p in w]
 
         sources: dict[str, int] = attrs.pop("_sources", {})
         category = attrs["evidence_category"]
@@ -287,6 +405,41 @@ class CompanyEvidenceExtractor:
             extracted_attributes=attrs,
             chunks=await asyncio.to_thread(self._embed_chunks, chunks),
         )
+
+    async def _extract_window(
+        self, request: CompanyEvidenceExtractionRequest, pages: list[NormalizedPage]
+    ) -> dict[str, Any]:
+        from tenderpulse_ai.config import settings
+
+        user_prompt = "\n\n".join(
+            SecretSanitizer.wrap_untrusted_data(
+                document_id=request.evidence_document_id,
+                page_number=p.page_number,
+                content=SecretSanitizer.scrub(p.text)[0],
+            )
+            for p in pages
+        )
+        # The uploader chooses the file name and declared type, so they are untrusted too.
+        upload_info = SecretSanitizer.wrap_untrusted_context(
+            "upload_metadata",
+            f"Evidence type declared by the uploader: {request.evidence_type or 'OTHER'}\n"
+            f"File name: {request.file_name}",
+        )
+        prompt = f"{upload_info}\n\n{user_prompt}"
+        async with _window_gate(max(1, settings.llm_max_concurrency)):
+            attrs = await self._client().complete_structured(
+                SYSTEM_PROMPT, prompt, parse=lambda data: parse_evidence_response(data, pages)
+            )
+            # A turnover page with no turnover figure contradicts itself: ask once more.
+            if attrs["evidence_category"] == "FINANCIAL_TURNOVER" and "turnover_by_fy" not in attrs:
+                attrs = await self._client().complete_structured(
+                    SYSTEM_PROMPT,
+                    prompt + "\n\nThese pages were classed as turnover evidence but no "
+                    "turnover_by_fy entry was given. Report every full-year turnover figure they "
+                    "print, or classify them differently.",
+                    parse=lambda data: parse_evidence_response(data, pages),
+                )
+            return attrs
 
     @staticmethod
     def _embed_chunks(chunks: list[EvidenceChunkWire]) -> list[EvidenceChunkWire]:
