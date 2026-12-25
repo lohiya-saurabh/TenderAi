@@ -1,4 +1,5 @@
 import React from 'react';
+import { Select } from '@/components/ui/select.js';
 
 export interface EvidenceAttributeFieldsProps {
   evidenceType: string;
@@ -171,16 +172,18 @@ export const EvidenceAttributeFields: React.FC<EvidenceAttributeFieldsProps> = (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="font-semibold block mb-1 text-foreground">Financial year (FY)</label>
-              <select
+              <Select
                 value={finFy}
-                onChange={(e) => setFinFy(e.target.value)}
-                className="w-full p-2 rounded-md border border-border bg-background text-foreground text-xs outline-none focus:ring-1 focus:ring-primary"
-              >
-                <option value="FY 2024-25">FY 2024-25</option>
-                <option value="FY 2023-24">FY 2023-24</option>
-                <option value="FY 2022-23">FY 2022-23</option>
-                <option value="FY 2021-22">FY 2021-22</option>
-              </select>
+                onValueChange={setFinFy}
+                aria-label="Financial year"
+                options={[
+                  { value: 'FY 2024-25', label: 'FY 2024-25' },
+                  { value: 'FY 2023-24', label: 'FY 2023-24' },
+                  { value: 'FY 2022-23', label: 'FY 2022-23' },
+                  { value: 'FY 2021-22', label: 'FY 2021-22' },
+                ]}
+                className="h-auto p-2 text-xs"
+              />
             </div>
             <div>
               <label className="font-semibold block mb-1 text-foreground">
@@ -291,18 +294,23 @@ export const EvidenceAttributeFields: React.FC<EvidenceAttributeFieldsProps> = (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="font-semibold block mb-1 text-foreground">Standard specification *</label>
-              <select
+              <Select
                 value={isoStandard}
-                onChange={(e) => setIsoStandard(e.target.value)}
-                className="w-full p-2 rounded-md border border-border bg-background text-foreground text-xs outline-none focus:ring-1 focus:ring-primary"
-              >
-                <option value="ISO 9001:2015">ISO 9001:2015 (Quality Management)</option>
-                <option value="ISO 14001:2015">ISO 14001:2015 (Environmental Management)</option>
-                <option value="ISO 45001:2018">ISO 45001:2018 (occupational health & safety)</option>
-                <option value="ISO 27001:2022">ISO 27001:2022 (Information Security)</option>
-                <option value="ISO 50001:2018">ISO 50001:2018 (Energy Management)</option>
-                <option value="OTHER_ISO">Other quality / safety standard</option>
-              </select>
+                onValueChange={setIsoStandard}
+                aria-label="Standard specification"
+                options={[
+                  { value: 'ISO 9001:2015', label: 'ISO 9001:2015 (Quality Management)' },
+                  { value: 'ISO 14001:2015', label: 'ISO 14001:2015 (Environmental Management)' },
+                  {
+                    value: 'ISO 45001:2018',
+                    label: 'ISO 45001:2018 (occupational health & safety)',
+                  },
+                  { value: 'ISO 27001:2022', label: 'ISO 27001:2022 (Information Security)' },
+                  { value: 'ISO 50001:2018', label: 'ISO 50001:2018 (Energy Management)' },
+                  { value: 'OTHER_ISO', label: 'Other quality / safety standard' },
+                ]}
+                className="h-auto p-2 text-xs"
+              />
             </div>
             <div>
               <label className="font-semibold block mb-1 text-foreground">
@@ -452,15 +460,17 @@ export const EvidenceAttributeFields: React.FC<EvidenceAttributeFieldsProps> = (
             </div>
             <div>
               <label className="font-semibold block mb-1 text-foreground">Enterprise classification</label>
-              <select
+              <Select
                 value={udyamCategory}
-                onChange={(e) => setUdyamCategory(e.target.value as 'MICRO' | 'SMALL' | 'MEDIUM')}
-                className="w-full p-2 rounded-md border border-border bg-background text-foreground text-xs outline-none focus:ring-1 focus:ring-primary"
-              >
-                <option value="MICRO">Micro enterprise (turnover &lt; ₹5 Cr)</option>
-                <option value="SMALL">Small enterprise (turnover &lt; ₹50 Cr)</option>
-                <option value="MEDIUM">Medium enterprise (turnover &lt; ₹250 Cr)</option>
-              </select>
+                onValueChange={setUdyamCategory}
+                aria-label="Enterprise classification"
+                options={[
+                  { value: 'MICRO', label: 'Micro enterprise (turnover < ₹5 Cr)' },
+                  { value: 'SMALL', label: 'Small enterprise (turnover < ₹50 Cr)' },
+                  { value: 'MEDIUM', label: 'Medium enterprise (turnover < ₹250 Cr)' },
+                ]}
+                className="h-auto p-2 text-xs"
+              />
             </div>
           </div>
         </div>

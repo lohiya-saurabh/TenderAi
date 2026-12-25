@@ -4,6 +4,7 @@
  * fields a clause does not state are shown as not stated, never guessed.
  */
 import { Page, PageHeader } from '@/components/ui/page.js';
+import { Select } from '@/components/ui/select.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import type { Clause, Coverage, CoverageStatus } from '@tenderpulse/shared-types';
@@ -277,22 +278,19 @@ const FulfilmentPicker: React.FC<{ bidId: string; clause: Clause }> = ({ bidId, 
   };
   return (
     <span className="flex flex-col items-start gap-1">
-      <select
-        aria-label={`Preparation status for ${clause.title}`}
+      <Select
         value={status}
+        onValueChange={(next) => void save(next)}
         disabled={saving}
-        onChange={(e) => void save(e.target.value as Clause['fulfilment']['status'])}
+        options={(Object.keys(FULFILMENT_LABEL) as Clause['fulfilment']['status'][]).map(
+          (value) => ({ value, label: FULFILMENT_LABEL[value] }),
+        )}
+        aria-label={`Preparation status for ${clause.title}`}
         className={cn(
-          'h-7 rounded-md border border-input bg-background px-2 text-xs',
+          'h-7 w-auto px-2 text-xs',
           FULFILMENT_TONE[status] === 'bad' && 'border-destructive text-destructive',
         )}
-      >
-        {(Object.keys(FULFILMENT_LABEL) as Clause['fulfilment']['status'][]).map((s) => (
-          <option key={s} value={s}>
-            {FULFILMENT_LABEL[s]}
-          </option>
-        ))}
-      </select>
+      />
       {error && <span className="text-xs text-destructive">{error}</span>}
     </span>
   );

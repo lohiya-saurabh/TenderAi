@@ -117,7 +117,6 @@ body {
    layer so utility classes win; Tailwind's reset otherwise makes them inherit any size. */
 @layer base {
   input:not([type='checkbox']):not([type='radio']),
-  select,
   textarea {
     font-size: 0.875rem;
     line-height: 1.25rem;
@@ -126,34 +125,8 @@ body {
 
 /* Ensure inputs and textareas strictly adhere to current color theme and autofill */
 input,
-textarea,
-select {
+textarea {
   color: hsl(var(--foreground));
-}
-
-select option {
-  background-color: hsl(var(--card));
-  color: hsl(var(--card-foreground));
-}
-
-/* One chevron for every native select, drawn from the tokens (two gradient halves of a "v"),
-   and the OS option list in the page's theme. The selector outranks spacing utilities so the
-   text never runs under the chevron. */
-select:not([multiple]) {
-  appearance: none;
-  background-image:
-    linear-gradient(45deg, transparent 50%, hsl(var(--muted-foreground)) 50%),
-    linear-gradient(135deg, hsl(var(--muted-foreground)) 50%, transparent 50%);
-  background-position:
-    calc(100% - 0.875rem) 55%,
-    calc(100% - 0.625rem) 55%;
-  background-size: 0.25rem 0.25rem;
-  background-repeat: no-repeat;
-  padding-right: 1.75rem;
-  color-scheme: light;
-}
-.dark select:not([multiple]) {
-  color-scheme: dark;
 }
 
 /* Calendar and picker indicators in dark mode */

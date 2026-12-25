@@ -5,6 +5,7 @@ import { useAuth } from '@/auth/useAuth.js';
 import { PERMISSIONS } from '@/utils/permissions.js';
 import { Button } from '@/components/ui/button.js';
 import { Input } from '@/components/ui/input.js';
+import { Select } from '@/components/ui/select.js';
 import { EmptyState } from '@/components/common/EmptyState.js';
 import { PlusCircleIcon, SearchIcon, TendersIcon, CloseIcon } from '@/components/common/Icons.js';
 import { TenderTableView, TenderTableSkeleton } from '@/components/dashboard/TenderTableView.js';
@@ -195,18 +196,13 @@ export const TenderListSection: React.FC<TenderListSectionProps> = ({
 
         <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <span>Risk:</span>
-          <select
+          <Select
             value={riskFilter}
-            onChange={(e) => setRiskFilter(e.target.value as RiskFilter)}
+            onValueChange={setRiskFilter}
             aria-label="Filter by risk level"
-            className="h-8 rounded-md border border-input bg-background px-2 text-xs text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring cursor-pointer"
-          >
-            {RISK_FILTER_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+            options={RISK_FILTER_OPTIONS}
+            className="h-8 w-auto px-2 text-xs"
+          />
         </label>
 
         <span className="text-xs text-muted-foreground ml-auto">

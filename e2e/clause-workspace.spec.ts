@@ -49,7 +49,8 @@ test.describe.serial('clause workspace', () => {
     await expect(page.getByRole('list', { name: 'Clauses' })).toContainText('Clause 2');
 
     await page.getByRole('tab', { name: /Disqualifying if missed/ }).click();
-    await page.getByLabel('Group by').selectOption('stage');
+    await page.getByRole('combobox', { name: 'Group by' }).click();
+    await page.getByRole('option', { name: 'Stage' }).click();
     await expect(page).toHaveURL(/view=dq/);
     await expect(page).toHaveURL(/group=stage/);
     await expect(page.getByTestId('showing-count')).toHaveText('Showing 2 of 9');
@@ -60,7 +61,7 @@ test.describe.serial('clause workspace', () => {
     await navigate(page, `/bids/${bidId}`);
     await navigate(page, url.pathname + url.search);
     await expect(page.getByTestId('showing-count')).toHaveText('Showing 2 of 9');
-    await expect(page.getByLabel('Group by')).toHaveValue('stage');
+    await expect(page.getByRole('combobox', { name: 'Group by' })).toHaveText('Stage');
   });
 
   test('U3 rows show the tender reference and only stated attestation', async ({ page }) => {
