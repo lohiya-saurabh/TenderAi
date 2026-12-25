@@ -2,7 +2,7 @@
 
 Runs the production build on your own machine and, when you ask for it, puts it on the internet through a Cloudflare tunnel. Use this instead of the Vite dev server, which is a development tool and must never be reachable from outside.
 
-> Not yet built or run: it was written on a machine without Docker. Go through [Check it](#check-it) before you open the tunnel.
+> Built and run on an Apple silicon Mac with Docker Desktop, with a local stand-in for S3 and SQS: sign-up, login, upload, the queue and reading a PDF work. Not tested yet: real AWS, extraction with a model key, and the tunnel. Go through [Check it](#check-it) before you open the tunnel.
 
 ## How it is closed off
 
@@ -25,7 +25,7 @@ Two limits to know about:
 
 ## Set up
 
-You need Docker with Compose (Docker Desktop, OrbStack or Colima). The AI service loads document-layout models, so start with 8 GB of memory for Docker and raise it if `ai` keeps restarting.
+You need Docker with Compose (Docker Desktop, OrbStack or Colima). The AI service used about 530 MB for a one-page tender; long or scanned tenders need more, so give Docker 8 GB and raise it if `ai` keeps restarting.
 
 In AWS you need a private S3 bucket, an ingestion queue and a completion queue that nothing else reads, and an access key that can do only this:
 
