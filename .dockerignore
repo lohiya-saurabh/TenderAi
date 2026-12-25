@@ -1,0 +1,33 @@
+# What Docker may read when it builds an image. Everything is left out unless listed here, so
+# .env files, keys and local data never reach a build. A Dockerfile that copies a new top-level
+# path needs that path added below.
+*
+!package.json
+!package-lock.json
+!packages/
+!apps/
+
+# Inside those folders: secrets, installed packages, build output and local data
+**/.env
+**/.env.*
+**/*-key.json
+**/*.json.key
+**/*.pem
+**/node_modules
+**/dist
+**/build
+**/coverage
+**/.venv
+**/venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/*.egg-info
+**/.cache
+**/.bench
+**/data
+**/uploads
+**/logs
+**/*.log
+**/graphify-out
+**/.DS_Store

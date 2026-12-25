@@ -71,6 +71,7 @@ The pre-commit hook scans staged changes for credentials.
 ## 6. Transport and infrastructure
 
 - **CORS.** Only `APP_BASE_URL` is allowed in production; any origin is allowed outside production. JSON bodies are capped at 1 MB.
+- **Dev server.** Vite answers only to localhost names and is never exposed (see [DEVELOPMENT.md](DEVELOPMENT.md) §6). The host check is a second barrier, not a reason to open a tunnel: a tunnel can rewrite the host name it sends.
 - **Database TLS.** RDS uses `DATABASE_SSL=verify-full` with the RDS CA bundle baked into the API image (`DATABASE_SSL_CA_FILE`).
 - **Encryption.** Terraform creates KMS keys for RDS, S3, SQS and Secrets Manager. The S3 tenant bucket blocks public access and denies non-TLS requests. `DATABASE_URL` and the app secrets live in Secrets Manager.
 - **IAM.** The ECS API and AI tasks have separate IAM task roles.
@@ -82,6 +83,6 @@ The pre-commit hook scans staged changes for credentials.
 | Refresh token in `localStorage`                                                                                                   | `apps/web/src/auth/AuthProvider.tsx` | Phase 1.1, blocked on same-origin decision                    |
 | Production CORS also allows any origin _containing_ `.cloudfront.net` or `.s3-website.ap-south-1.amazonaws.com` (substring match) | `apps/api/src/main.ts`               | Open: should be exact origins                                 |
 | `NetworkEgressGuard` (deny-by-default outbound hosts) exists but is not called anywhere                                           | `apps/ai/.../tools/network_guard.py` | Open: no egress restriction in code; rely on VPC egress rules |
-| The API has no request rate limiting                                                                                              | `apps/api`                           | Open                                                          |
+| The API has no request rate limiting                                                                                              | `apps/api`                           | Open; only `infrastructure/serve` limits requests (nginx)     |
 
 The original threat model and decisions are in [ADR 0011](adr/0011-ai-security-and-tenant-isolation.md), [ADR 0013](adr/0013-ai-security-and-rag-isolation.md) and [ADR 0025](adr/0025-modular-security-perimeter-and-persistence-hardening.md).

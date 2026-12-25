@@ -79,6 +79,12 @@ No step ignores an error: a deploy that does not reach healthy tasks is a red ru
 
 **Local containers.** `docker compose up` builds the three services, plus Postgres and LocalStack. The API and worker read the same `.env` and `apps/ai/.env` as `npm run dev`; only the in-network addresses (`DATABASE_URL`, `AI_ENGINE_URL`, `API_GATEWAY_URL`) are overridden.
 
+This setup is for development only: it publishes Postgres, the API and the worker on every network interface and has a default database password.
+
+**Serving from your own machine.** [`infrastructure/serve`](../infrastructure/serve/README.md) runs the production build in containers, with nginx as the only published port (`127.0.0.1:8080`) and an optional Cloudflare tunnel in its own container. Use it, never the Vite dev server, when anyone else needs to reach the app. It mounts its own nginx config (the `/api` proxy, request limits, blocked internal routes) over the one in the web image and has its own `.env`.
+
+**Build context.** The root `.dockerignore` leaves out everything except `package*.json`, `packages/` and `apps/`, and drops `.env` files, keys and local data inside those. A Dockerfile that copies another top-level path needs it added there.
+
 ## 3. Database in AWS
 
 - **Migrations** run on API startup under an advisory lock, so a rolling deploy with several tasks is safe (see [DATABASE.md](DATABASE.md) §2).
