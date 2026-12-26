@@ -357,6 +357,47 @@ def _recover_truncated_json(content: str) -> list[dict[str, Any]]:
     return unique
 
 
+# One HTTP connection pool shared by every gateway instance that was not given its own
+# client. A new AsyncClient per attempt paid a TCP + TLS handshake on every LLM call and
+# never reused a connection; a shared pool keeps connections to each provider alive.
+# Extraction runs up to llm_max_concurrency calls per document, and several documents can
+# run at once, so the limit is generous; it is a ceiling, not a target.
+SHARED_HTTP_LIMITS = httpx.Limits(
+    max_connections=64,
+    max_keepalive_connections=20,
+    keepalive_expiry=30.0,
+)
+# Connections belong to the event loop that opened them, so the pool is tied to one loop.
+# The service runs a single loop; a new loop (asyncio.run in a script, a test) gets a new pool.
+_shared_http_client: httpx.AsyncClient | None = None
+_shared_http_client_loop: asyncio.AbstractEventLoop | None = None
+
+
+def get_shared_http_client() -> httpx.AsyncClient:
+    """Returns the process-wide pool for the running event loop, creating it on first use."""
+    global _shared_http_client, _shared_http_client_loop
+    loop = asyncio.get_running_loop()
+    if (
+        _shared_http_client is None
+        or _shared_http_client.is_closed
+        or _shared_http_client_loop is not loop
+    ):
+        _shared_http_client = httpx.AsyncClient(limits=SHARED_HTTP_LIMITS)
+        _shared_http_client_loop = loop
+    return _shared_http_client
+
+
+async def aclose_shared_http_client() -> None:
+    """Closes the shared pool. Call once on shutdown; the next call opens a new pool."""
+    global _shared_http_client, _shared_http_client_loop
+    client, loop = _shared_http_client, _shared_http_client_loop
+    _shared_http_client = None
+    _shared_http_client_loop = None
+    # A pool from another (already finished) loop cannot be closed from this one.
+    if client is not None and not client.is_closed and loop is asyncio.get_running_loop():
+        await client.aclose()
+
+
 class OpenAICompatibleLlmClient:
     """
     High-performance asynchronous HTTP client for OpenAI-compatible LLM gateways (Groq, Gemini, Cerebras, SambaNova, OpenRouter).
@@ -596,10 +637,16 @@ class OpenAICompatibleLlmClient:
         """
         return [ep.model for ep in self._get_candidate_endpoints()]
 
-    def _get_client(self) -> httpx.AsyncClient:
+    async def _post(
+        self, url: str, headers: dict[str, str], payload: dict[str, Any]
+    ) -> httpx.Response:
+        """Sends one attempt. An injected client keeps its own timeout; the shared pool
+        serves instances with different timeouts, so the timeout goes on the request."""
         if self._custom_client is not None:
-            return self._custom_client
-        return httpx.AsyncClient(timeout=self.timeout)
+            return await self._custom_client.post(url, headers=headers, json=payload)
+        return await get_shared_http_client().post(
+            url, headers=headers, json=payload, timeout=self.timeout
+        )
 
     async def generate_chat_completion(
         self,
@@ -643,14 +690,7 @@ class OpenAICompatibleLlmClient:
 
             for attempt in range(max_retries + 1):
                 try:
-                    client = self._get_client()
-                    if self._custom_client is not None:
-                        response = await client.post(endpoint_url, headers=headers, json=payload)
-                    else:
-                        async with client:
-                            response = await client.post(
-                                endpoint_url, headers=headers, json=payload
-                            )
+                    response = await self._post(endpoint_url, headers, payload)
 
                     # HTTP 429: 60-second cooldown on this provider endpoint; rotate immediately
                     if response.status_code == 429:
@@ -914,16 +954,7 @@ class OpenAICompatibleLlmClient:
                         },
                     )
                     try:
-                        client = self._get_client()
-                        if self._custom_client is not None:
-                            response = await client.post(
-                                endpoint_url, headers=headers, json=payload
-                            )
-                        else:
-                            async with client:
-                                response = await client.post(
-                                    endpoint_url, headers=headers, json=payload
-                                )
+                        response = await self._post(endpoint_url, headers, payload)
 
                         duration_ms = round((time.perf_counter() - start_time) * 1000, 1)
 
