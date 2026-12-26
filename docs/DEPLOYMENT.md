@@ -46,21 +46,21 @@ terraform apply
 
 ## 2. CI/CD
 
-`.github/workflows/ci-cd.yml` runs on pushes and pull requests to `develop` and `main`. Each change is tested once, on `develop`: stages 1–5 skip a pull request into `main`, and stage 0b lets a push to `main` skip them too when it is safe (see below).
+`.github/workflows/ci-cd.yml` runs on pushes and pull requests to `develop`, `main` and `production`. **Only a push to `production` touches AWS**; `develop` and `main` are checked and nothing more. Each change is tested once, on `develop`: stages 1–5 skip a pull request into `main` or `production`, and stage 0b lets a push to them skip the stages too when it is safe (see below).
 
-| Stage             | What                                                                                                        |
-| ----------------- | ----------------------------------------------------------------------------------------------------------- |
-| 0. Branch policy  | A PR into `main` must come from `develop`, and a push to `main` must be a merge from `develop`              |
-| 0b. Reuse checks  | On a push to `main` only: whether the merged code already passed stages 1–5 on `develop`                    |
-| 1. Lint           | Prettier check, ESLint in every workspace, ruff                                                             |
-| 2. Type-check     | Shared packages build, then `tsc --noEmit` in every workspace                                               |
-| 3. Tests          | API, web and AI test suites                                                                                 |
-| 4. AI regressions | AI evaluation and security regression tests                                                                 |
-| 5. Security audit | Dependency audits and Gitleaks                                                                              |
-| 6a / 6b           | Build the web SPA, and build and push Docker images (web Nginx, API, AI worker) to ECR. Push to `main` only |
-| 7. Deploy         | Push to `main` only, through the `production` environment                                                   |
+| Stage             | What                                                                                                                                                |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0. Branch policy  | A PR into `main` must come from `develop`, and one into `production` from `main`. A push to `production` fails unless its code is already on `main` |
+| 0b. Reuse checks  | On a push to `main` or `production`: whether the same code already passed stages 1–5                                                                |
+| 1. Lint           | Prettier check, ESLint in every workspace, ruff                                                                                                     |
+| 2. Type-check     | Shared packages build, then `tsc --noEmit` in every workspace                                                                                       |
+| 3. Tests          | API, web and AI test suites                                                                                                                         |
+| 4. AI regressions | AI evaluation and security regression tests                                                                                                         |
+| 5. Security audit | Dependency audits and Gitleaks                                                                                                                      |
+| 6a / 6b           | Build the web SPA, and build and push Docker images (web Nginx, API, AI worker) to ECR. Push to `production` only                                   |
+| 7. Deploy         | Push to `production` only, through the `production` environment                                                                                     |
 
-**Stage 0b.** A push to `main` skips stages 1–5 and goes straight to build and deploy only when all of these hold: it is a merge commit, its code is identical to the `develop` commit it merged (`git diff --quiet HEAD^2 HEAD`), and that commit has a successful `ci-cd.yml` run on `develop`. A squash or rebase merge, a direct push, a hotfix that exists only on `main`, or a `develop` commit whose run failed or never finished all run the full checks first. Build (6a/6b) never starts after a failed or cancelled check.
+**Stage 0b.** A push to `main` or `production` skips stages 1–5 only when its code is identical to a commit that has a successful `ci-cd.yml` push run on `develop` or `main`: the pushed commit itself, the commit it merged, or the one that merged in turn. A squash or rebase merge, a direct push, or code whose run failed or never finished runs the full checks first. Build (6a/6b) never starts after a failed or cancelled check.
 
 **AI worker image.** `apps/ai/Dockerfile` installs CPU-only `torch`/`torchvision` from the PyTorch index before `requirements.txt`, so docling does not pull PyPI's default CUDA build (about 3 GB of GPU libraries Fargate cannot use; wheels drop from ~3.4 GB to ~0.5 GB). Stage 4 installs the same CPU build, then `requirements-dev.txt` (runtime plus pytest and ruff, which stay out of the image). For a GPU host (ECS on EC2 GPU instances; Fargate has no GPU), build with `--build-arg TORCH_VARIANT=cu128` or another CUDA variant: docling uses the GPU when torch sees one, while fastembed stays on CPU. Each image in 6b keeps its own GitHub Actions build cache (`scope` = the matrix id), so an unchanged dependency layer is reused instead of rebuilt.
 
@@ -75,7 +75,11 @@ No step ignores an error: a deploy that does not reach healthy tasks is a red ru
 
 `playwright.yml` runs the browser tests on PRs into `develop` and pushes to `develop` (not on `main`, which only receives code that passed there) and uploads the report. Branch protection and the OIDC role are set up with `scripts/setup-github-branch-rules.sh` and `scripts/setup-aws-github-oidc-role.sh`.
 
-**Branching.** Work lands on `develop`; `main` is only ever a merge from `develop` (see [CONTRIBUTING.md](../CONTRIBUTING.md)).
+**Branching.** Work lands on `develop`; `main` is only ever a merge from `develop`, and `production` only ever a promotion of `main` (see [CONTRIBUTING.md](../CONTRIBUTING.md)). `main` is the version to run on your own machine ([`infrastructure/serve`](../infrastructure/serve/README.md)); GitHub does not update that machine, so pull and rebuild there. To deploy `main` to AWS, after going through §5:
+
+```bash
+git fetch origin && git push origin origin/main:production
+```
 
 **Local containers.** `docker compose up` builds the three services, plus Postgres and LocalStack. The API and worker read the same `.env` and `apps/ai/.env` as `npm run dev`; only the in-network addresses (`DATABASE_URL`, `AI_ENGINE_URL`, `API_GATEWAY_URL`) are overridden.
 
@@ -94,7 +98,7 @@ This setup is for development only: it publishes Postgres, the API and the worke
 
 The API and the worker also ship Google Cloud adapters: GCS storage (`GcsStorageService`), Pub/Sub job queues (`GcpPubSubJobQueue`) and a Pub/Sub completion publisher. They are selected when `GCS_BUCKET_NAME` or the `GCP_PUBSUB_*` settings are present. `environments/gcp-local` provisions what a developer needs to run against GCP. No production GCP environment exists; [ADR 0014](adr/0014-cloud-agnostic-ports-and-gcp-implementation.md) records why the ports exist.
 
-## 5. Before `develop` is promoted to `main`
+## 5. Before `main` is promoted to `production`
 
 The application has moved ahead of the infrastructure. These must be done, or explicitly accepted, before the next production deploy:
 
