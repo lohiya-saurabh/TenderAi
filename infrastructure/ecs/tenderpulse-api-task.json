@@ -62,11 +62,23 @@
           "value": "https://sqs.ap-south-1.amazonaws.com/364740865830/tenderai-compdlq"
         },
         {
+          "name": "DATABASE_SSL",
+          "value": "verify-full"
+        },
+        {
+          "name": "DATABASE_SSL_CA_FILE",
+          "value": "/app/certs/rds-global-bundle.pem"
+        },
+        {
           "name": "SEED_DEMO_DATA",
-          "value": "true"
+          "value": "false"
         }
       ],
       "secrets": [
+        {
+          "name": "DATABASE_URL",
+          "valueFrom": "arn:aws:secretsmanager:ap-south-1:364740865830:secret:tenderpulse/production/api-kKPgFT:DATABASE_URL::"
+        },
         {
           "name": "JWT_SECRET",
           "valueFrom": "arn:aws:secretsmanager:ap-south-1:364740865830:secret:tenderpulse/production/api-kKPgFT:JWT_SECRET::"
