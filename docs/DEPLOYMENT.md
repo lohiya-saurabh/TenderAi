@@ -46,19 +46,19 @@ terraform apply
 
 ## 2. CI/CD
 
-`.github/workflows/ci-cd.yml` runs on pushes and pull requests to `develop`, `main` and `production`. **Only a push to `production` touches AWS**; `develop` and `main` are checked and nothing more. Each change is tested once, on `develop`: stages 1–5 skip a pull request into `main` or `production`, and stage 0b lets a push to them skip the stages too when it is safe (see below).
+`.github/workflows/ci-cd.yml` runs on pushes and pull requests to `develop`, `main` and `production`. **Only a push to `production` touches AWS, and only while the repository variable `AWS_DEPLOY_ENABLED` is `true`**; `develop` and `main` are checked and nothing more. The variable is unset by default, so `production` holds a ready setup without deploying it. Before turning it on (GitHub → Settings → Secrets and variables → Actions → Variables), go through §5. Each change is tested once, on `develop`: stages 1–5 skip a pull request into `main` or `production`, and stage 0b lets a push to them skip the stages too when it is safe (see below).
 
-| Stage             | What                                                                                                                                                |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0. Branch policy  | A PR into `main` must come from `develop`, and one into `production` from `main`. A push to `production` fails unless its code is already on `main` |
-| 0b. Reuse checks  | On a push to `main` or `production`: whether the same code already passed stages 1–5                                                                |
-| 1. Lint           | Prettier check, ESLint in every workspace, ruff                                                                                                     |
-| 2. Type-check     | Shared packages build, then `tsc --noEmit` in every workspace                                                                                       |
-| 3. Tests          | API, web and AI test suites                                                                                                                         |
-| 4. AI regressions | AI evaluation and security regression tests                                                                                                         |
-| 5. Security audit | Dependency audits and Gitleaks                                                                                                                      |
-| 6a / 6b           | Build the web SPA, and build and push Docker images (web Nginx, API, AI worker) to ECR. Push to `production` only                                   |
-| 7. Deploy         | Push to `production` only, through the `production` environment                                                                                     |
+| Stage             | What                                                                                                                                                   |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 0. Branch policy  | A PR into `main` must come from `develop`, and one into `production` from `main`. A push to `production` fails unless its code is already on `main`    |
+| 0b. Reuse checks  | On a push to `main` or `production`: whether the same code already passed stages 1–5                                                                   |
+| 1. Lint           | Prettier check, ESLint in every workspace, ruff                                                                                                        |
+| 2. Type-check     | Shared packages build, then `tsc --noEmit` in every workspace                                                                                          |
+| 3. Tests          | API, web and AI test suites                                                                                                                            |
+| 4. AI regressions | AI evaluation and security regression tests                                                                                                            |
+| 5. Security audit | Dependency audits and Gitleaks                                                                                                                         |
+| 6a / 6b           | Build the web SPA, and build and push Docker images (web Nginx, API, AI worker) to ECR. Push to `production` only, when `AWS_DEPLOY_ENABLED` is `true` |
+| 7. Deploy         | Push to `production` only, when `AWS_DEPLOY_ENABLED` is `true`; uses the `production` environment                                                      |
 
 **Stage 0b.** A push to `main` or `production` skips stages 1–5 only when its code is identical to a commit that has a successful `ci-cd.yml` push run on `develop` or `main`: the pushed commit itself, the commit it merged, or the one that merged in turn. A squash or rebase merge, a direct push, or code whose run failed or never finished runs the full checks first. Build (6a/6b) never starts after a failed or cancelled check.
 
@@ -75,7 +75,7 @@ No step ignores an error: a deploy that does not reach healthy tasks is a red ru
 
 `playwright.yml` runs the browser tests on PRs into `develop` and pushes to `develop` (not on `main`, which only receives code that passed there) and uploads the report. Branch protection and the OIDC role are set up with `scripts/setup-github-branch-rules.sh` and `scripts/setup-aws-github-oidc-role.sh`.
 
-**Branching.** Work lands on `develop`; `main` is only ever a merge from `develop`, and `production` only ever a promotion of `main` (see [CONTRIBUTING.md](../CONTRIBUTING.md)). `main` is the version to run on your own machine ([`infrastructure/serve`](../infrastructure/serve/README.md)); GitHub does not update that machine, so pull and rebuild there. To deploy `main` to AWS, after going through §5:
+**Branching.** Work lands on `develop`; `main` is only ever a merge from `develop`, and `production` only ever a promotion of `main` (see [CONTRIBUTING.md](../CONTRIBUTING.md)). `main` is the version to run on your own machine ([`infrastructure/serve`](../infrastructure/serve/README.md)); GitHub does not update that machine, so pull and rebuild there. To promote `main` (this deploys only when `AWS_DEPLOY_ENABLED` is `true`):
 
 ```bash
 git fetch origin && git push origin origin/main:production

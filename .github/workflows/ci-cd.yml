@@ -2,7 +2,8 @@ name: TenderPulse AI CI/CD & Production AWS Deployment
 
 on:
   # Pushes to develop and main are checked only. A push to production is the only thing that
-  # builds images and deploys to AWS; main is what runs on a local machine (infrastructure/serve).
+  # builds images and deploys to AWS, and only while the repository variable AWS_DEPLOY_ENABLED
+  # is 'true' (unset means off); main is what runs on a local machine (infrastructure/serve).
   push:
     branches:
       - develop
@@ -93,6 +94,10 @@ jobs:
           done
           echo "::error title=Branch Policy Violation::This push contains code that is not on 'main'. Merge it into 'main' first, then promote 'main' to 'production'."
           exit 1
+
+      - name: Say when AWS deploys are switched off
+        if: github.event_name == 'push' && github.ref == 'refs/heads/production' && vars.AWS_DEPLOY_ENABLED != 'true'
+        run: echo "::notice title=Not deployed::AWS deploys are off. Set the repository variable AWS_DEPLOY_ENABLED to true to turn them on."
 
       # RULE 2: On direct push/merge to 'main', verify merge originated from 'develop'
       - name: Verify Push/Merge to 'main' originated from 'develop'
@@ -353,6 +358,7 @@ jobs:
     # Stages 1-5 either passed or were skipped by stage 0b; never build after a failure.
     if: >-
       always() && github.event_name == 'push' && github.ref == 'refs/heads/production' &&
+      vars.AWS_DEPLOY_ENABLED == 'true' &&
       needs.branch-policy-gate.result == 'success' && needs.verify-tested.result == 'success' &&
       !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
     steps:
@@ -398,6 +404,7 @@ jobs:
     # Stages 1-5 either passed or were skipped by stage 0b; never build after a failure.
     if: >-
       always() && github.event_name == 'push' && github.ref == 'refs/heads/production' &&
+      vars.AWS_DEPLOY_ENABLED == 'true' &&
       needs.branch-policy-gate.result == 'success' && needs.verify-tested.result == 'success' &&
       !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
     strategy:
@@ -481,6 +488,7 @@ jobs:
     # always(): when stage 0b skipped stages 1-5, a plain success() would skip this job too.
     if: >-
       always() && github.event_name == 'push' && github.ref == 'refs/heads/production' &&
+      vars.AWS_DEPLOY_ENABLED == 'true' &&
       needs.build-spa.result == 'success' && needs.build-and-push-docker.result == 'success'
     timeout-minutes: 40
     environment:
