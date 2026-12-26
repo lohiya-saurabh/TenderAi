@@ -1,0 +1,169 @@
+# Serves the production build from containers. Setup and checks: README.md in this folder.
+# Run it from this folder, so Compose reads the .env file next to this one.
+#
+#   internet -> Cloudflare -> tunnel -> web (nginx) -> api -> postgres
+#                                                       api <-> ai
+#
+# Only web is published, and only on this machine (127.0.0.1:8080).
+name: tenderpulse-serve
+
+x-defaults: &defaults
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+x-aws: &aws
+  AWS_REGION: ${AWS_REGION:-ap-south-1}
+  AWS_ACCESS_KEY_ID: "${AWS_ACCESS_KEY_ID:?set it in .env}"
+  AWS_SECRET_ACCESS_KEY: "${AWS_SECRET_ACCESS_KEY:?set it in .env}"
+  AWS_S3_BUCKET: "${AWS_S3_BUCKET:?set it in .env}"
+  AWS_SQS_INGESTION_QUEUE_URL: "${AWS_SQS_INGESTION_QUEUE_URL:?set it in .env}"
+  AWS_SQS_COMPLETION_QUEUE_URL: "${AWS_SQS_COMPLETION_QUEUE_URL:?set it in .env}"
+
+services:
+  web:
+    <<: *defaults
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks: [edge, app]
+    depends_on: [api]
+    cap_drop: [ALL]
+    # nginx starts as root, then hands its work to an unprivileged user.
+    cap_add: [CHOWN, SETGID, SETUID, NET_BIND_SERVICE]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  api:
+    <<: *defaults
+    build:
+      context: ../..
+      dockerfile: apps/api/Dockerfile
+    user: node
+    # Files live in S3. The API also tries to keep a copy on disk and carries on when it cannot.
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    environment:
+      <<: *aws
+      NODE_ENV: production
+      # Must be exactly the address in the browser, or the API rejects logins.
+      APP_BASE_URL: "${APP_BASE_URL:?set it in .env}"
+      DATABASE_URL: "postgresql://tenderpulse:${POSTGRES_PASSWORD:?set it in .env}@postgres:5432/tenderpulse_db"
+      JWT_SECRET: ${JWT_SECRET:?set it in .env}
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:?set it in .env}
+      AI_ENGINE_URL: http://ai:8000
+      AWS_SQS_DLQ_URL: ${AWS_SQS_DLQ_URL:-}
+      AWS_SQS_COMPLETION_DLQ_URL: ${AWS_SQS_COMPLETION_DLQ_URL:-}
+      # The demo accounts have a publicly known password.
+      SEED_DEMO_DATA: "false"
+      LOG_TO_FILE: "false"
+    networks: [app, data, backend]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # The API has no health route; it starts listening once its migrations are done.
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "const s=require('net').connect(3000,'127.0.0.1');s.on('connect',()=>process.exit(0));s.on('error',()=>process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  ai:
+    <<: *defaults
+    build:
+      context: ../..
+      dockerfile: apps/ai/Dockerfile
+    cap_drop: [ALL]
+    environment:
+      <<: *aws
+      ENVIRONMENT: production
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:?set it in .env}
+      API_GATEWAY_URL: http://api:3000
+      INGESTION_QUEUE_PROVIDER: sqs
+      COMPLETION_QUEUE_PROVIDER: sqs
+      CEREBRAS_API_KEY: ${CEREBRAS_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      SAMBANOVA_API_KEY: ${SAMBANOVA_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      LOG_TO_FILE: "false"
+    volumes:
+      # Document-layout models are downloaded on first use; keep them between restarts.
+      - ai_models:/root/.cache
+    networks: [backend]
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+
+  postgres:
+    <<: *defaults
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: tenderpulse
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set it in .env}"
+      POSTGRES_DB: tenderpulse_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "tenderpulse", "-d", "tenderpulse_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Starts only when asked for: docker compose --profile tunnel up -d
+  tunnel:
+    <<: *defaults
+    image: cloudflare/cloudflared:2026.12.2
+    profiles: [tunnel]
+    command: tunnel run
+    # Unlike the other services, this one stays off after a reboot: going public is always a
+    # deliberate step.
+    restart: on-failure
+    read_only: true
+    cap_drop: [ALL]
+    environment:
+      # Not ":?": Compose checks that even when this profile is off.
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    networks: [edge]
+    depends_on:
+      web:
+        condition: service_healthy
+
+# "internal" networks have no route out. The tunnel shares a network with web only.
+networks:
+  edge:
+  app:
+    internal: true
+  data:
+    internal: true
+  backend:
+
+volumes:
+  postgres_data:
+  ai_models:

@@ -43,6 +43,9 @@ export class AwsS3StorageService implements IStorageService {
       region: config.region || cfg.get<string>('AWS_REGION') || 'ap-south-1',
       endpoint,
       forcePathStyle: config.forcePathStyle ?? Boolean(endpoint),
+      // Upload links are signed before the file is known. By default the SDK would sign the
+      // checksum of an empty body into the link, and storage then rejects the real file.
+      requestChecksumCalculation: 'WHEN_REQUIRED',
       credentials:
         config.credentials ||
         (accessKeyId && secretAccessKey
