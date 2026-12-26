@@ -80,7 +80,10 @@ async function bootstrap() {
 
   // Body size limit (matches previous 1MB cap)
   // Express body-parser is auto-included by NestJS; configure limit
-  app.use(await import('express').then((m) => m.json({ limit: '1mb' })));
+  const { json } = await import('express');
+  // Evidence arrives as base64 JSON: 70 MB carries the 50 MB file the web accepts.
+  app.use('/api/v1/companies/:companyId/evidence/upload', json({ limit: '70mb' }));
+  app.use(json({ limit: '1mb' }));
 
   const port = Number(configService.get<string>('PORT')) || 3000;
   await app.listen(port);

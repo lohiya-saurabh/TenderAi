@@ -39,7 +39,7 @@ Then set this in `.env`:
 DATABASE_URL=postgresql://tenderpulse:tenderpulse_dev_password@localhost:5432/tenderpulse_db
 ```
 
-The API applies pending migrations on startup. `SEED_DEMO_DATA=true` loads demo users, a company profile and bids on an empty database. The `npm run db:*` commands are in [DATABASE.md](DATABASE.md) §6.
+The API applies pending migrations on startup. `SEED_DEMO_DATA=true` loads demo users, a company profile and bids on an empty database. The demo users (password in `apps/api/src/seed/data.ts`) are `admin@acme.com` (ADMIN: the only demo role that can add companies and manage the company profile), `bidmanager@acme.com` (BID_MANAGER), `compliance@acme.com` and `auditor@acme.com`. The `npm run db:*` commands are in [DATABASE.md](DATABASE.md) §6.
 
 ## 4. Queues and storage
 
@@ -96,6 +96,8 @@ npm run dev
 | AI worker | http://localhost:8000 (`/docs` for Swagger) | uvicorn `--reload` on `apps/ai/src` |
 | API       | http://localhost:3000/api/v1                | `tsc -w` + `scripts/watch-api.js`   |
 | Web       | http://localhost:5173                       | Vite HMR                            |
+
+**Never make the dev server reachable from outside this machine:** no tunnel, no `--host`, no `server.host` and no `allowedHosts: true`. It is a development tool that can run code and read files, and it was attacked this way through [CVE-2026-140097](https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7) (fixed in Vite 6.4.6 and 7.3.8). To let anyone else in, use the container setup in [`infrastructure/serve`](../infrastructure/serve/README.md).
 
 Logs go to `logs/` (for example `logs/ai.log`). To follow one document, `grep` its `corr-…` correlation id. To reprocess a document, use `POST /api/v1/bids/:bidId/documents/:docId/reprocess`; reviewed clauses are kept.
 

@@ -14,6 +14,7 @@ import type {
 } from '@tenderpulse/shared-types';
 import { ChevronLeft, ChevronRight, Copy, X } from 'lucide-react';
 import { Button } from '@/components/ui/button.js';
+import { Select } from '@/components/ui/select.js';
 import {
   BAND_LABEL,
   FLAG_LABEL,
@@ -480,41 +481,43 @@ const CorrectForm: React.FC<{
         </label>
         <label className="block text-xs">
           Mandatory
-          <select
-            className={field}
+          <Select
             value={mandatory}
-            onChange={(e) => setMandatory(e.target.value)}
-          >
-            <option value="">Not stated</option>
-            <option value="MANDATORY">Mandatory</option>
-            <option value="DESIRABLE">Desirable</option>
-          </select>
+            onValueChange={setMandatory}
+            aria-label="Mandatory"
+            options={[
+              { value: '', label: 'Not stated' },
+              { value: 'MANDATORY', label: 'Mandatory' },
+              { value: 'DESIRABLE', label: 'Desirable' },
+            ]}
+            className="h-8 px-2"
+          />
         </label>
         <label className="block text-xs">
           Obligation
-          <select
-            className={field}
+          <Select
             value={obligation}
-            onChange={(e) => setObligation(e.target.value)}
-          >
-            <option value="">Not stated</option>
-            {OBLIGATIONS.map((o) => (
-              <option key={o} value={o}>
-                {OBLIGATION_LABEL[o]}
-              </option>
-            ))}
-          </select>
+            onValueChange={setObligation}
+            aria-label="Obligation"
+            options={[
+              { value: '', label: 'Not stated' },
+              ...OBLIGATIONS.map((value) => ({ value, label: OBLIGATION_LABEL[value] })),
+            ]}
+            className="h-8 px-2"
+          />
         </label>
         <label className="block text-xs">
           Stage
-          <select className={field} value={stage} onChange={(e) => setStage(e.target.value)}>
-            <option value="">Not stated</option>
-            {STAGES.map((s) => (
-              <option key={s} value={s}>
-                {STAGE_LABEL[s]}
-              </option>
-            ))}
-          </select>
+          <Select
+            value={stage}
+            onValueChange={setStage}
+            aria-label="Stage"
+            options={[
+              { value: '', label: 'Not stated' },
+              ...STAGES.map((value) => ({ value, label: STAGE_LABEL[value] })),
+            ]}
+            className="h-8 px-2"
+          />
         </label>
         <label className="block text-xs">
           Amount (₹)

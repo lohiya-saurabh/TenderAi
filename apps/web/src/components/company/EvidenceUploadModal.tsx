@@ -1,6 +1,7 @@
 import React from 'react';
 import { Button } from '@/components/common/Button.js';
 import { Modal } from '@/components/common/Modal.js';
+import { Select } from '@/components/ui/select.js';
 import { Upload, AlertTriangle, FileText, X, ShieldCheck } from 'lucide-react';
 
 export interface EvidenceUploadModalProps {
@@ -133,28 +134,33 @@ export const EvidenceUploadModal: React.FC<EvidenceUploadModalProps> = ({
         {/* Evidence Document Classification Dropdown */}
         <div>
           <label className="font-semibold block mb-1 text-foreground">Document type *</label>
-          <select
+          <Select
             value={evidenceType}
-            onChange={(e) => setEvidenceType(e.target.value)}
-            className="w-full p-2 rounded-md border border-border bg-background text-foreground text-xs outline-none focus:ring-1 focus:ring-primary"
-          >
-            <option value="AUDITED_BALANCE_SHEET">
-              Audited balance sheet / financial statement
-            </option>
-            <option value="COMPLETION_CERT">
-              Client project completion certificate / work completion
-            </option>
-            <option value="WORK_ORDER">
-              Work order / letter of award (LOA) / contract agreement
-            </option>
-            <option value="ISO_CERT">ISO quality, environmental & safety certificate</option>
-            <option value="GST_REG">GST registration certificate (Form REG-06)</option>
-            <option value="PAN_CARD">Permanent account number (PAN card)</option>
-            <option value="INCORPORATION_CERT">Certificate of incorporation (MCA / CIN)</option>
-            <option value="UDYAM_CERT">MSME Udyam registration certificate</option>
-            <option value="OEM_MAF">Manufacturer authorization Form (OEM MAF)</option>
-            <option value="OTHER">Other statutory credential / tender document</option>
-          </select>
+            onValueChange={setEvidenceType}
+            aria-label="Document type"
+            options={[
+              {
+                value: 'AUDITED_BALANCE_SHEET',
+                label: 'Audited balance sheet / financial statement',
+              },
+              {
+                value: 'COMPLETION_CERT',
+                label: 'Client project completion certificate / work completion',
+              },
+              {
+                value: 'WORK_ORDER',
+                label: 'Work order / letter of award (LOA) / contract agreement',
+              },
+              { value: 'ISO_CERT', label: 'ISO quality, environmental & safety certificate' },
+              { value: 'GST_REG', label: 'GST registration certificate (Form REG-06)' },
+              { value: 'PAN_CARD', label: 'Permanent account number (PAN card)' },
+              { value: 'INCORPORATION_CERT', label: 'Certificate of incorporation (MCA / CIN)' },
+              { value: 'UDYAM_CERT', label: 'MSME Udyam registration certificate' },
+              { value: 'OEM_MAF', label: 'Manufacturer authorization Form (OEM MAF)' },
+              { value: 'OTHER', label: 'Other statutory credential / tender document' },
+            ]}
+            className="h-auto p-2 text-xs"
+          />
         </div>
 
         {/* Dynamic Contextual Fields tailored to Document Classification */}

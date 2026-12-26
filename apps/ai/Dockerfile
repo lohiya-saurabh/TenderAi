@@ -27,9 +27,10 @@ ENV EMBEDDING_PROVIDER=local \
     EMBEDDING_CACHE_DIR=/opt/fastembed
 RUN python -c "import os; from fastembed import TextEmbedding; TextEmbedding(os.environ['EMBEDDING_MODEL'], cache_dir=os.environ['EMBEDDING_CACHE_DIR'])"
 
-COPY apps/ai/src/ ./src/
+# Same folders as the repository: the code finds the project root by counting up from its own files.
+COPY apps/ai/src/ ./apps/ai/src/
 
-ENV PYTHONPATH=/app/src
+ENV PYTHONPATH=/app/apps/ai/src
 
 EXPOSE 8000
 CMD ["uvicorn", "tenderpulse_ai.main:app", "--host", "0.0.0.0", "--port", "8000"]

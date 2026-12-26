@@ -5,6 +5,7 @@ import { deleteBid } from '@/api/bids.js';
 import { Table, TableHead, TableBody, TableRow, TableHeader, TableCell } from '@/components/ui/table.js';
 import { Button } from '@/components/ui/button.js';
 import { Progress } from '@/components/ui/progress.js';
+import { Select } from '@/components/ui/select.js';
 import { Skeleton } from '@/components/ui/skeleton.js';
 import {
   Dialog,
@@ -527,21 +528,19 @@ export const TenderTableView: React.FC<TenderTableViewProps> = ({
           {/* Page size */}
           <label className="flex items-center gap-1.5">
             <span>Rows:</span>
-            <select
-              value={pageSize}
-              onChange={(e) => {
-                setPageSize(Number(e.target.value));
+            <Select
+              value={String(pageSize)}
+              onValueChange={(next) => {
+                setPageSize(Number(next));
                 setPage(1);
               }}
-              className="h-7 rounded-md border border-input bg-background px-2 text-xs text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring cursor-pointer"
               aria-label="Rows per page"
-            >
-              {PAGE_SIZE_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
+              options={PAGE_SIZE_OPTIONS.map((size) => ({
+                value: String(size),
+                label: String(size),
+              }))}
+              className="h-7 w-auto px-2 text-xs"
+            />
           </label>
 
           {/* Page numbers */}

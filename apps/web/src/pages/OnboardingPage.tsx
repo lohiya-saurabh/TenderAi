@@ -5,6 +5,7 @@ import { useAuth } from '@/auth/useAuth.js';
 import { useCompany } from '@/context/useCompany.js';
 import { Button } from '@/components/ui/button.js';
 import { Label } from '@/components/ui/label.js';
+import { Select } from '@/components/ui/select.js';
 import { Badge } from '@/components/ui/badge.js';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card.js';
 import {
@@ -328,19 +329,24 @@ export const OnboardingPage: React.FC = () => {
                   <Label htmlFor="turnoverSelect" className="text-xs font-semibold">
                     Average 3-year annual turnover range
                   </Label>
-                  <select
+                  <Select
                     id="turnoverSelect"
                     value={turnoverRange}
-                    onChange={(e) => setTurnoverRange(e.target.value as TurnoverBand)}
-                    className="w-full h-9 px-3 rounded-md border border-input bg-background text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                  >
-                    <option value="under_10_cr">Under ₹10 crores (MSME micro / small)</option>
-                    <option value="10_to_50_cr">₹10 Crores - ₹50 Crores (Medium Enterprise)</option>
-                    <option value="50_to_250_cr">₹50 Crores - ₹250 Crores (Mid-tier EPC)</option>
-                    <option value="above_250_cr">
-                      Above ₹250 crores (major infrastructure contractor)
-                    </option>
-                  </select>
+                    onValueChange={setTurnoverRange}
+                    options={[
+                      { value: 'under_10_cr', label: 'Under ₹10 crores (MSME micro / small)' },
+                      {
+                        value: '10_to_50_cr',
+                        label: '₹10 Crores - ₹50 Crores (Medium Enterprise)',
+                      },
+                      { value: '50_to_250_cr', label: '₹50 Crores - ₹250 Crores (Mid-tier EPC)' },
+                      {
+                        value: 'above_250_cr',
+                        label: 'Above ₹250 crores (major infrastructure contractor)',
+                      },
+                    ]}
+                    className="text-xs"
+                  />
                 </div>
 
                 <div className="pt-2 flex justify-between items-center">

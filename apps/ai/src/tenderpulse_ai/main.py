@@ -30,7 +30,7 @@ from tenderpulse_ai.domain.evidence_extractor import (
     CompanyEvidenceExtractionResponse,
     CompanyEvidenceExtractor,
 )
-from tenderpulse_ai.infrastructure.llm import LLMExtractionError
+from tenderpulse_ai.infrastructure.llm import LLMExtractionError, aclose_shared_http_client
 from tenderpulse_ai.infrastructure.queue import (
     DocumentExtractionCompletedEvent,
     DocumentQueueConsumerWorker,
@@ -89,6 +89,23 @@ if console_level >= logging.INFO:
 
 logger = logging.getLogger("tenderpulse_ai.main")
 
+# The event loop keeps only weak references to tasks, so an async-mode extraction that
+# nothing else references can be garbage-collected mid-run. This set holds each one until
+# it finishes; the done callback removes it.
+_background_extractions: set[asyncio.Task[DocumentExtractionResponse]] = set()
+
+
+def _on_background_extraction_done(task: asyncio.Task[DocumentExtractionResponse]) -> None:
+    _background_extractions.discard(task)
+    if task.cancelled():
+        logger.warning("Background extraction %s was cancelled before it finished", task.get_name())
+        return
+    exc = task.exception()
+    if exc is not None:
+        # The runner has already published a FAILED completion; this keeps the traceback,
+        # and reading the exception stops asyncio reporting it as never retrieved.
+        logger.error("Background extraction %s failed", task.get_name(), exc_info=exc)
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -104,6 +121,12 @@ async def lifespan(app: FastAPI):
     yield
     if worker:
         await worker.stop()
+    if _background_extractions:
+        logger.warning(
+            "Shutting down with %d background extraction(s) still running",
+            len(_background_extractions),
+        )
+    await aclose_shared_http_client()
 
 
 app = FastAPI(
@@ -427,13 +450,16 @@ async def process_queue_message(request: QueueProcessingRequest):
             request.job_id,
             request.document_id,
         )
-        asyncio.create_task(
+        task = asyncio.create_task(
             _execute_and_publish_extraction(
                 request=request,
                 pages=pages,
                 download_url=request.download_url,
-            )
+            ),
+            name=f"extraction:{request.job_id}",
         )
+        _background_extractions.add(task)
+        task.add_done_callback(_on_background_extraction_done)
         return QueueProcessingResponse(
             processed=True,
             status="ACCEPTED",

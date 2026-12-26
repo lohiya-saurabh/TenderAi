@@ -66,16 +66,24 @@ terraform apply
 
 Stage 7 assumes an AWS role through GitHub OIDC (no static keys), then:
 
-1. syncs the SPA to S3 and invalidates CloudFront;
-2. updates the ECS services;
-3. waits for them to stabilize;
-4. runs smoke tests.
+1. syncs the SPA to S3 and invalidates CloudFront (the bucket and its policy come from infrastructure, not from CI);
+2. registers the API and AI worker task definitions pinned to the commit's image tag and updates both services with the ECS deployment circuit breaker on (rollback enabled);
+3. follows the deployment it started on each service until ECS reports it `COMPLETED`. A `FAILED` rollout, one rolled back or replaced, or one not done within 20 minutes fails the job and prints the service events and why the last tasks stopped;
+4. runs smoke tests against the `PRODUCTION_URL` repository variable: the web origin must serve the SPA and an unauthenticated `GET /api/v1/bids` (on `VITE_API_URL` when set, else the web origin) must return 401. Without `PRODUCTION_URL` the smoke tests are skipped with a warning on the run.
+
+No step ignores an error: a deploy that does not reach healthy tasks is a red run.
 
 `playwright.yml` runs the browser tests on PRs into `develop` and pushes to `develop` (not on `main`, which only receives code that passed there) and uploads the report. Branch protection and the OIDC role are set up with `scripts/setup-github-branch-rules.sh` and `scripts/setup-aws-github-oidc-role.sh`.
 
 **Branching.** Work lands on `develop`; `main` is only ever a merge from `develop` (see [CONTRIBUTING.md](../CONTRIBUTING.md)).
 
 **Local containers.** `docker compose up` builds the three services, plus Postgres and LocalStack. The API and worker read the same `.env` and `apps/ai/.env` as `npm run dev`; only the in-network addresses (`DATABASE_URL`, `AI_ENGINE_URL`, `API_GATEWAY_URL`) are overridden.
+
+This setup is for development only: it publishes Postgres, the API and the worker on every network interface and has a default database password.
+
+**Serving from your own machine.** [`infrastructure/serve`](../infrastructure/serve/README.md) runs the production build in containers, with nginx as the only published port (`127.0.0.1:8080`) and an optional Cloudflare tunnel in its own container. Use it, never the Vite dev server, when anyone else needs to reach the app. It mounts its own nginx config (the `/api` proxy, request limits, blocked internal routes) over the one in the web image and has its own `.env`.
+
+**Build context.** The root `.dockerignore` leaves out everything except `package*.json`, `packages/` and `apps/`, and drops `.env` files, keys and local data inside those. A Dockerfile that copies another top-level path needs it added there.
 
 ## 3. Database in AWS
 

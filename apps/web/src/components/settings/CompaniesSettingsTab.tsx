@@ -16,6 +16,7 @@ interface CompaniesSettingsTabProps {
   newCompanyName: string;
   newGstin: string;
   isSubmittingCompany: boolean;
+  companyError: string | null;
   onSetIsAddingCompany: (val: boolean) => void;
   onSetNewCompanyName: (val: string) => void;
   onSetNewGstin: (val: string) => void;
@@ -30,6 +31,7 @@ export const CompaniesSettingsTab: React.FC<CompaniesSettingsTabProps> = ({
   newCompanyName,
   newGstin,
   isSubmittingCompany,
+  companyError,
   onSetIsAddingCompany,
   onSetNewCompanyName,
   onSetNewGstin,
@@ -108,6 +110,11 @@ export const CompaniesSettingsTab: React.FC<CompaniesSettingsTabProps> = ({
                 </div>
               </div>
 
+              {companyError && (
+                <p role="alert" className="text-xs text-destructive">
+                  {companyError}
+                </p>
+              )}
               <div className="flex justify-end gap-2 pt-1">
                 <Button
                   type="submit"

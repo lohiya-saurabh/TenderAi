@@ -22,6 +22,7 @@ import {
   reviewClause,
 } from '@/api/clauses.js';
 import { Button } from '@/components/ui/button.js';
+import { Select } from '@/components/ui/select.js';
 import { usePermission } from '@/hooks/usePermission.js';
 import { PERMISSIONS } from '@/utils/permissions.js';
 import { cn } from '@/lib/utils.js';
@@ -39,7 +40,6 @@ import {
   parseView,
   presetCounts,
   serializeView,
-  type GroupBy,
   type WorkspaceView,
 } from '@/components/clauses/workspaceState.js';
 
@@ -251,7 +251,9 @@ export const ClauseWorkspacePage: React.FC = () => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (t && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return;
+      if (t && (t.isContentEditable || ['INPUT', 'TEXTAREA'].includes(t.tagName))) return;
+      // A dropdown uses letters and Escape itself.
+      if (t?.closest('[role="combobox"], [role="listbox"]')) return;
       const h = handlers.current;
       const key = e.key.toLowerCase();
       if (key === 'j') h.step(1);
@@ -416,30 +418,32 @@ export const ClauseWorkspacePage: React.FC = () => {
           />
           <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
             Group by
-            <select
-              className="h-8 rounded-md border border-input bg-background px-2 text-xs text-foreground"
+            <Select
               value={view.group}
-              onChange={(e) => update({ group: e.target.value as GroupBy })}
+              onValueChange={(group) => update({ group })}
               aria-label="Group by"
-            >
-              <option value="section">Source section</option>
-              <option value="task">Bidder task</option>
-              <option value="stage">Stage</option>
-              <option value="review">Review status</option>
-              <option value="document">Document</option>
-            </select>
+              options={[
+                { value: 'section', label: 'Source section' },
+                { value: 'task', label: 'Bidder task' },
+                { value: 'stage', label: 'Stage' },
+                { value: 'review', label: 'Review status' },
+                { value: 'document', label: 'Document' },
+              ]}
+              className="h-8 w-auto px-2 text-xs"
+            />
           </label>
           <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
             Density
-            <select
-              className="h-8 rounded-md border border-input bg-background px-2 text-xs text-foreground"
+            <Select
               value={view.density}
-              onChange={(e) => update({ density: e.target.value as WorkspaceView['density'] })}
+              onValueChange={(density) => update({ density })}
               aria-label="Row density"
-            >
-              <option value="comfortable">Comfortable</option>
-              <option value="compact">Compact</option>
-            </select>
+              options={[
+                { value: 'comfortable', label: 'Comfortable' },
+                { value: 'compact', label: 'Compact' },
+              ]}
+              className="h-8 w-auto px-2 text-xs"
+            />
           </label>
           {!view.verify && (
             <Button

@@ -451,9 +451,14 @@ jobs:
     if: >-
       always() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
       needs.build-spa.result == 'success' && needs.build-and-push-docker.result == 'success'
+    timeout-minutes: 40
     environment:
       name: production
-      url: https://app.tenderpulse.ai
+      url: ${{ vars.PRODUCTION_URL }}
+    # Every step fails the job on any error: a deploy that did not reach a healthy state is red.
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -473,160 +478,105 @@ jobs:
           role-session-name: TenderPulseProdDeployment
           audience: sts.amazonaws.com
 
-      # Automatically ensure S3 bucket exists for static web assets
-      - name: Ensure S3 Bucket Exists
-        run: |
-          if ! aws s3api head-bucket --bucket "${S3_WEB_SPA_BUCKET}" 2>/dev/null; then
-            echo "Creating S3 bucket: ${S3_WEB_SPA_BUCKET}"
-            if [ "${{ env.AWS_REGION }}" = "us-east-1" ]; then
-              aws s3api create-bucket --bucket "${S3_WEB_SPA_BUCKET}" --region "${{ env.AWS_REGION }}"
-            else
-              aws s3api create-bucket --bucket "${S3_WEB_SPA_BUCKET}" --region "${{ env.AWS_REGION }}" \
-                --create-bucket-configuration LocationConstraint="${{ env.AWS_REGION }}"
-            fi
-            aws s3 website "s3://${S3_WEB_SPA_BUCKET}/" --index-document index.html --error-document index.html || true
-          else
-            echo "S3 bucket '${S3_WEB_SPA_BUCKET}' already exists."
-          fi
-
-          # Ensure public website read policy and CloudFront access are both supported
-          aws s3api put-public-access-block --bucket "${S3_WEB_SPA_BUCKET}" \
-            --public-access-block-configuration "BlockPublicAcls=false,IgnorePublicAcls=false,BlockPublicPolicy=false,RestrictPublicBuckets=false" || true
-
-          if [ -n "${CLOUDFRONT_DISTRIBUTION_ID}" ]; then
-            ACCOUNT_ID=$(aws sts get-caller-identity --query "Account" --output text)
-            aws s3api put-bucket-policy --bucket "${S3_WEB_SPA_BUCKET}" --policy "{
-              \"Version\": \"2012-10-17\",
-              \"Statement\": [
-                {
-                  \"Sid\": \"AllowCloudFrontServicePrincipalReadOnly\",
-                  \"Effect\": \"Allow\",
-                  \"Principal\": { \"Service\": \"cloudfront.amazonaws.com\" },
-                  \"Action\": \"s3:GetObject\",
-                  \"Resource\": \"arn:aws:s3:::${S3_WEB_SPA_BUCKET}/*\",
-                  \"Condition\": {
-                    \"StringEquals\": {
-                      \"AWS:SourceArn\": \"arn:aws:cloudfront::${ACCOUNT_ID}:distribution/${CLOUDFRONT_DISTRIBUTION_ID}\"
-                    }
-                  }
-                },
-                {
-                  \"Sid\": \"PublicReadGetObject\",
-                  \"Effect\": \"Allow\",
-                  \"Principal\": \"*\",
-                  \"Action\": \"s3:GetObject\",
-                  \"Resource\": \"arn:aws:s3:::${S3_WEB_SPA_BUCKET}/*\"
-                }
-              ]
-            }" || true
-          else
-            aws s3api put-bucket-policy --bucket "${S3_WEB_SPA_BUCKET}" --policy "{
-              \"Version\": \"2012-10-17\",
-              \"Statement\": [
-                {
-                  \"Sid\": \"PublicReadGetObject\",
-                  \"Effect\": \"Allow\",
-                  \"Principal\": \"*\",
-                  \"Action\": \"s3:GetObject\",
-                  \"Resource\": \"arn:aws:s3:::${S3_WEB_SPA_BUCKET}/*\"
-                }
-              ]
-            }" || true
-          fi
-
-      # Deploy static web assets to Amazon S3 & Invalidate CloudFront CDN
+      # The bucket and its policy belong to infrastructure (docs/DEPLOYMENT.md §5), not to CI.
       - name: Deploy Static Web SPA to S3 & Invalidate CloudFront
         run: |
-          echo "🚀 Syncing SPA assets to s3://${S3_WEB_SPA_BUCKET}..."
-          aws s3 sync apps/web/dist/ "s3://${S3_WEB_SPA_BUCKET}" --delete --cache-control "public, max-age=31536000, immutable" \
-            --exclude "index.html" --region ${{ env.AWS_REGION }}
-
-          # index.html should have no-cache for instant updates
+          aws s3 sync apps/web/dist/ "s3://${S3_WEB_SPA_BUCKET}" --delete \
+            --cache-control "public, max-age=31536000, immutable" --exclude "index.html"
           aws s3 cp apps/web/dist/index.html "s3://${S3_WEB_SPA_BUCKET}/index.html" \
-            --cache-control "no-cache, no-store, must-revalidate" --region ${{ env.AWS_REGION }}
-
+            --cache-control "no-cache, no-store, must-revalidate"
           if [ -n "${CLOUDFRONT_DISTRIBUTION_ID}" ]; then
-            echo "🚀 Invalidating CloudFront cache for distribution: ${CLOUDFRONT_DISTRIBUTION_ID}..."
-            aws cloudfront create-invalidation \
-              --distribution-id "${CLOUDFRONT_DISTRIBUTION_ID}" \
-              --paths "/*"
+            aws cloudfront create-invalidation --distribution-id "${CLOUDFRONT_DISTRIBUTION_ID}" \
+              --paths "/*" --query 'Invalidation.Id' --output text
           else
-            echo "ℹ️ No CLOUDFRONT_DISTRIBUTION_ID secret provided. Skipping CDN invalidation."
+            echo "::warning title=CloudFront not invalidated::CLOUDFRONT_DISTRIBUTION_ID is not set."
           fi
 
-      # Update ECS Fargate Services (Rolling Update with zero downtime)
+      # Each service gets a task definition pinned to this commit's image, with the ECS deployment
+      # circuit breaker on: a rollout whose tasks keep failing is marked FAILED and rolled back.
       - name: Deploy ECS Fargate Services (NestJS API & FastAPI AI Worker)
         run: |
-          IMAGE_TAG="${GITHUB_SHA::8}"
-          echo "🚀 Updating ECS Services on cluster '${ECS_CLUSTER}' (Image Tag: ${IMAGE_TAG})..."
+          deploy() { # <service> <task definition file> <ECR repository>
+            local service=$1 file=$2 repo=$3 tag=${GITHUB_SHA::8} arn config id
+            sed -i "s|${repo}:latest|${repo}:${tag}|" "$file"
+            grep -q "${repo}:${tag}" "$file" || { echo "::error::$file does not reference ${repo}:latest"; exit 1; }
+            arn=$(aws ecs register-task-definition --cli-input-json "file://$file" \
+              --query 'taskDefinition.taskDefinitionArn' --output text)
+            config=$(aws ecs describe-services --cluster "$ECS_CLUSTER" --services "$service" \
+              --query 'services[0].deploymentConfiguration' --output json |
+              jq -c '.deploymentCircuitBreaker = {enable: true, rollback: true}')
+            id=$(aws ecs update-service --cluster "$ECS_CLUSTER" --service "$service" --task-definition "$arn" \
+              --deployment-configuration "$config" --force-new-deployment \
+              --query 'service.deployments[?status==`PRIMARY`] | [0].id' --output text)
+            echo "$service -> $arn (deployment $id)"
+            echo "$service $id" >> "$RUNNER_TEMP/deployments"
+          }
+          deploy "$API_SERVICE" infrastructure/ecs/tenderpulse-api-task.json tenderpulse-api
+          deploy "$AI_WORKER_SERVICE" infrastructure/ecs/tenderpulse-ai-worker-task.json tenderpulse-ai-worker
 
-          # 1. NestJS API Service Deployment
-          if [ -f "infrastructure/ecs/tenderpulse-api-task.json" ]; then
-            echo "Registering tenderpulse-api task definition from Git..."
-            sed -i "s|tenderpulse-api:latest|tenderpulse-api:${IMAGE_TAG}|g" infrastructure/ecs/tenderpulse-api-task.json || true
-            API_TASK_ARN=$(aws ecs register-task-definition --cli-input-json file://infrastructure/ecs/tenderpulse-api-task.json --region ${{ env.AWS_REGION }} --query 'taskDefinition.taskDefinitionArn' --output text)
-            echo "Registered API Task Definition: ${API_TASK_ARN}"
-            aws ecs update-service \
-              --cluster "${ECS_CLUSTER}" \
-              --service "${API_SERVICE}" \
-              --task-definition "${API_TASK_ARN}" \
-              --force-new-deployment \
-              --region ${{ env.AWS_REGION }} || echo "⚠️ Notice: API ECS service update command completed."
-          else
-            aws ecs update-service \
-              --cluster "${ECS_CLUSTER}" \
-              --service "${API_SERVICE}" \
-              --force-new-deployment \
-              --region ${{ env.AWS_REGION }} || echo "⚠️ Notice: API ECS service update command completed."
+          # The web is served from S3; an nginx web service is updated only if one is running.
+          if [ "$(aws ecs describe-services --cluster "$ECS_CLUSTER" --services "$WEB_SERVICE" \
+                --query 'services[?status==`ACTIVE`] | length(@)')" = 1 ]; then
+            aws ecs update-service --cluster "$ECS_CLUSTER" --service "$WEB_SERVICE" \
+              --force-new-deployment --query 'service.serviceName' --output text
           fi
 
-          # 2. FastAPI AI Worker Service Deployment
-          if [ -f "infrastructure/ecs/tenderpulse-ai-worker-task.json" ]; then
-            echo "Registering tenderpulse-ai-worker task definition from Git..."
-            sed -i "s|tenderpulse-ai-worker:latest|tenderpulse-ai-worker:${IMAGE_TAG}|g" infrastructure/ecs/tenderpulse-ai-worker-task.json || true
-            AI_TASK_ARN=$(aws ecs register-task-definition --cli-input-json file://infrastructure/ecs/tenderpulse-ai-worker-task.json --region ${{ env.AWS_REGION }} --query 'taskDefinition.taskDefinitionArn' --output text)
-            echo "Registered AI Worker Task Definition: ${AI_TASK_ARN}"
-            aws ecs update-service \
-              --cluster "${ECS_CLUSTER}" \
-              --service "${AI_WORKER_SERVICE}" \
-              --task-definition "${AI_TASK_ARN}" \
-              --force-new-deployment \
-              --region ${{ env.AWS_REGION }} || echo "⚠️ Notice: AI Worker ECS service update command completed."
-          else
-            aws ecs update-service \
-              --cluster "${ECS_CLUSTER}" \
-              --service "${AI_WORKER_SERVICE}" \
-              --force-new-deployment \
-              --region ${{ env.AWS_REGION }} || echo "⚠️ Notice: AI Worker ECS service update command completed."
-          fi
-
-          # Optional: Update Web Nginx service if running on ECS
-          if aws ecs describe-services --cluster "${ECS_CLUSTER}" --services "${WEB_SERVICE}" --region ${{ env.AWS_REGION }} >/dev/null 2>&1; then
-            echo "🚀 Updating ECS Web Service '${WEB_SERVICE}'..."
-            aws ecs update-service \
-              --cluster "${ECS_CLUSTER}" \
-              --service "${WEB_SERVICE}" \
-              --force-new-deployment \
-              --region ${{ env.AWS_REGION }} || true
-          fi
-
-      # Wait for services to reach steady state (circuit breaker will trip on failure)
-      - name: Wait for ECS Services to Stabilize
+      # Follows the deployment this run started (by id, so a circuit-breaker rollback, which
+      # becomes the new PRIMARY, never counts as success) until ECS reports it COMPLETED. FAILED,
+      # gone from the service, or not done within 20 minutes fails the job with ECS's reasons.
+      - name: Wait for ECS Rollouts
         run: |
-          echo "⏳ Waiting for ECS Fargate services to stabilize..."
-          aws ecs wait services-stable \
-            --cluster "${ECS_CLUSTER}" \
-            --services "${API_SERVICE}" "${AI_WORKER_SERVICE}" \
-            --region ${{ env.AWS_REGION }} || echo "⚠️ Services stabilizing in background."
+          explain() { # recent service events and why the last tasks stopped
+            aws ecs describe-services --cluster "$ECS_CLUSTER" --services "$1" \
+              --query 'services[0].events[:8].[createdAt,message]' --output text || true
+            local tasks
+            tasks=$(aws ecs list-tasks --cluster "$ECS_CLUSTER" --service-name "$1" --desired-status STOPPED \
+              --query 'taskArns[:3]' --output text 2>/dev/null || true)
+            if [ -n "$tasks" ] && [ "$tasks" != None ]; then
+              aws ecs describe-tasks --cluster "$ECS_CLUSTER" --tasks $tasks \
+                --query 'tasks[].[stoppedReason, containers[0].reason, containers[0].exitCode]' --output text || true
+            fi
+          }
+          deadline=$((SECONDS + 1200))
+          while read -r service id <&3; do
+            while :; do
+              out=$(aws ecs describe-services --cluster "$ECS_CLUSTER" --services "$service" --output text \
+                --query "services[0].deployments[?id=='$id'] | [0].[rolloutState, runningCount, desiredCount, rolloutStateReason]")
+              IFS=$'\t' read -r state running desired reason <<< "$out"
+              echo "$service: $state ($running/$desired running)"
+              case "$state" in
+                COMPLETED) break ;;
+                FAILED | None | "")
+                  echo "::error title=$service rollout failed::${reason:-deployment $id was rolled back or replaced}"
+                  explain "$service"; exit 1 ;;
+              esac
+              if [ "$SECONDS" -ge "$deadline" ]; then
+                echo "::error title=$service rollout timed out::still $state after 20 minutes"
+                explain "$service"; exit 1
+              fi
+              sleep 15
+            done
+          done 3< "$RUNNER_TEMP/deployments"
 
-      # Post-Deployment Smoke Test
+      # The web origin must serve the SPA, and an unauthenticated API call must reach the API and
+      # be refused (401); a 5xx means no healthy API task behind the load balancer.
       - name: Production Smoke Tests
+        env:
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+          API_URL: ${{ vars.VITE_API_URL || vars.PRODUCTION_URL }}
         run: |
-          TAG="${GITHUB_SHA::8}"
-          echo "================================================================="
-          echo "✅ Production Deployment Completed Successfully!"
-          echo "Image Tag Deployed : ${TAG}"
-          echo "AWS Region         : ${{ env.AWS_REGION }}"
-          echo "ECS Cluster        : ${{ env.ECS_CLUSTER }}"
-          echo "Web S3 Bucket      : ${{ env.S3_WEB_SPA_BUCKET }}"
-          echo "================================================================="
+          if [ -z "$PRODUCTION_URL" ]; then
+            echo "::warning title=Smoke tests skipped::Set the PRODUCTION_URL repository variable to check the live site."
+            exit 0
+          fi
+          status() { curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$1" || true; } # 000 = unreachable
+          for attempt in 1 2 3 4 5 6; do
+            web=$(status "$PRODUCTION_URL/"); api=$(status "$API_URL/api/v1/bids")
+            echo "attempt $attempt: web $web, api $api"
+            if [ "$web" = 200 ] && [ "$api" = 401 ]; then break; fi
+            [ "$attempt" = 6 ] && { echo "::error::Expected web 200 and API 401, got web $web and API $api"; exit 1; }
+            sleep 10
+          done
+          curl -sS --max-time 15 "$PRODUCTION_URL/" | grep -q '<div id="root">' ||
+            { echo "::error::$PRODUCTION_URL/ does not serve the web app"; exit 1; }
+          echo "✅ Deployed ${GITHUB_SHA::8}: web and API respond."

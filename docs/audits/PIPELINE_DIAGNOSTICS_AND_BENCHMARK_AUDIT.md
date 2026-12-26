@@ -783,3 +783,17 @@ Decompose the monolithic 3,145-line `apps/ai/src/tenderpulse_ai/pipeline.py` int
    - In `compliance-item.mapper.ts`, strip trailing `(Page X)` / `(Pages X, Y)` and generic `"Clause on Page X"` strings when populating `tenderClauseRef`.
    - In `ComplianceRow.tsx` and `SourceCitationDrawer.tsx`, render `item.description` inline below the title and use `whiteSpace: 'normal'` so citations wrap cleanly without mid-sentence PDF line breaks.
    - In `ComplianceTable.tsx`, support grouping by **Category** and **Parent Section / Clause** (`getClauseGroupKey` normalizing `13.A.1`, `13.B`, `13.C` under `Section / Clause 13`).
+
+## 2026-12-17 — Procedural scope in the extraction prompt
+
+**Diagnosis.** A 3-page Karnataka PWD notice inviting tenders (NIT8) yielded 4 clauses. Rebuilding the window's blocks showed every missed requirement reached the model (query and opening dates, issuing bank, upload format, "no other mode"). The prompt's scope listed only eligibility and contract-execution items, so submission and procedure rules were out of scope and skipped.
+
+**Change.** Scope section gains a generic "bid submission & procedure" line (portal, mode, deadline; query and opening dates; payment instrument, bank, channel, payee; document format, upload, validity; bidder class; contract period). No tender-specific text.
+
+| Document                          | Before | After                                |
+| --------------------------------- | ------ | ------------------------------------ |
+| NIT8 (3 pages)                    | 4      | 7                                    |
+| 02_NHAI_Greenfield_Exp_1450Cr_NIT | 23     | 21, 24 (two runs: model variance)    |
+| 04_RVNL_Rail_Bridge_620Cr_NIT     | 122    | 141 (not_grounded rejections 18 → 6) |
+
+Live free models (Groq `gpt-oss-120b`; Cerebras returned HTTP 402), so counts vary run to run.

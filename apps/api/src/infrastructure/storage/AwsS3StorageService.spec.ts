@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { AwsS3StorageService } from '@/infrastructure/storage/AwsS3StorageService.js';
 import { HeadObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
 vi.mock('@aws-sdk/s3-request-presigner', () => ({
   getSignedUrl: vi.fn().mockImplementation(async (_client, command, options) => {
@@ -34,6 +35,23 @@ describe('AwsS3StorageService', () => {
         'https://s3.ap-south-1.amazonaws.com/test-bucket/tenants/org_1/bids/bid_1/doc.pdf',
       );
       expect(url).toContain('expires=900');
+    });
+
+    it('should not sign a checksum of the empty body into the link', async () => {
+      const presigner = await vi.importActual<typeof import('@aws-sdk/s3-request-presigner')>(
+        '@aws-sdk/s3-request-presigner',
+      );
+      vi.mocked(getSignedUrl).mockImplementationOnce(presigner.getSignedUrl);
+      const service = new AwsS3StorageService({
+        bucketName: 'test-vault-bucket',
+        region: 'ap-south-1',
+        credentials: { accessKeyId: 'test', secretAccessKey: 'test' },
+      });
+
+      const url = await service.generatePresignedUploadUrl('doc.pdf', 'application/pdf');
+
+      expect(url).toContain('X-Amz-Signature=');
+      expect(url.toLowerCase()).not.toContain('checksum');
     });
   });
 

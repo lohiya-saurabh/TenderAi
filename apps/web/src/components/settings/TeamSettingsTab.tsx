@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge.js';
 import { Button } from '@/components/ui/button.js';
 import { Input } from '@/components/ui/input.js';
 import { Label } from '@/components/ui/label.js';
+import { Select } from '@/components/ui/select.js';
 import { UserPlus, User, Mail, Link2 } from 'lucide-react';
 import type { InviteLink, TeamMember } from '@/api/teams.js';
 
@@ -152,20 +153,21 @@ export const TeamSettingsTab: React.FC<TeamSettingsTabProps> = ({
 
                 <div className="space-y-1.5">
                   <Label htmlFor="memberRole">Assigned role *</Label>
-                  <select
+                  <Select
                     id="memberRole"
                     value={inviteRole}
-                    onChange={(e) => onSetInviteRole(e.target.value)}
+                    onValueChange={onSetInviteRole}
                     disabled={isSubmittingInvite}
-                    className="w-full h-9 px-3 rounded-md border border-input bg-background text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                  >
-                    <option value="BID_MANAGER">Bid manager</option>
-                    <option value="LEGAL_COUNSEL">Legal counsel</option>
-                    <option value="FINANCIAL_CONTROLLER">Financial controller</option>
-                    <option value="TECHNICAL_LEAD">Technical lead</option>
-                    <option value="VIEWER">Viewer</option>
-                    <option value="ADMIN">Admin</option>
-                  </select>
+                    options={[
+                      { value: 'BID_MANAGER', label: 'Bid manager' },
+                      { value: 'LEGAL_COUNSEL', label: 'Legal counsel' },
+                      { value: 'FINANCIAL_CONTROLLER', label: 'Financial controller' },
+                      { value: 'TECHNICAL_LEAD', label: 'Technical lead' },
+                      { value: 'VIEWER', label: 'Viewer' },
+                      { value: 'ADMIN', label: 'Admin' },
+                    ]}
+                    className="text-xs"
+                  />
                 </div>
               </div>
 

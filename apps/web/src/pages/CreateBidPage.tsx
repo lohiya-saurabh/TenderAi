@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Page, PageHeader } from '@/components/ui/page.js';
+import { Select } from '@/components/ui/select.js';
 import { useNavigate, Link } from 'react-router-dom';
 import { createBid } from '@/api/bids.js';
 import { useCompany } from '@/context/useCompany.js';
@@ -77,17 +78,16 @@ export const CreateBidPage: React.FC = () => {
             Bidding entity <span className="text-destructive">*</span>
           </label>
           <div className="relative">
-            <select
+            <Select
               value={companyId || (companies[0]?.id ?? '')}
-              onChange={(e) => setCompanyId(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-background border border-border rounded-lg text-sm text-foreground font-medium outline-none transition-colors focus:border-primary focus:ring-1 focus:ring-primary"
-            >
-              {companies.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.legalName} {c.gstin ? `(GSTIN: ${c.gstin})` : ''}
-                </option>
-              ))}
-            </select>
+              onValueChange={setCompanyId}
+              aria-label="Bidding entity"
+              options={companies.map((c) => ({
+                value: c.id,
+                label: c.gstin ? `${c.legalName} (GSTIN: ${c.gstin})` : c.legalName,
+              }))}
+              className="h-auto px-3.5 py-2.5 font-medium"
+            />
           </div>
           <span className="text-2xs text-muted-foreground">
             This tender will be evaluated strictly against this company's pinned capability profile
