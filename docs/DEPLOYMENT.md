@@ -75,7 +75,7 @@ No step ignores an error: a deploy that does not reach healthy tasks is a red ru
 
 `playwright.yml` runs the browser tests on PRs into `develop` and pushes to `develop` (not on `main`, which only receives code that passed there) and uploads the report. Branch protection and the OIDC role are set up with `scripts/setup-github-branch-rules.sh` and `scripts/setup-aws-github-oidc-role.sh`.
 
-**Branching.** Work lands on `develop`; `main` is only ever a merge from `develop`, and `production` only ever a promotion of `main` (see [CONTRIBUTING.md](../CONTRIBUTING.md)). `main` is the version to run on your own machine ([`infrastructure/serve`](../infrastructure/serve/README.md)); GitHub does not update that machine, so pull and rebuild there. To promote `main` (this deploys only when `AWS_DEPLOY_ENABLED` is `true`):
+**Branching.** Work lands on `develop`; `main` is only ever a merge from `develop`, and `production` only ever a promotion of `main` (see [CONTRIBUTING.md](../CONTRIBUTING.md)). A push to `develop` can also update containers on your own machine, without AWS ([`infrastructure/serve`](../infrastructure/serve/README.md)). To promote `main` (this deploys only when `AWS_DEPLOY_ENABLED` is `true`):
 
 ```bash
 git fetch origin && git push origin origin/main:production

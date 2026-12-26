@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Pushing develop also updates the containers on this machine, if it was set up for that (see
+# scripts/deploy-local.sh). It runs in the background and never holds up or fails the push.
+set -uo pipefail
+
+dir="$(git config tenderpulse.localDeployDir || true)"
+[ -n "$dir" ] || exit 0
+
+while read -r _ local_sha remote_ref _; do
+  if [ "$remote_ref" = refs/heads/develop ] && [[ ! "$local_sha" =~ ^0+$ ]]; then
+    log="$(git rev-parse --path-format=absolute --git-common-dir)/deploy-local.log"
+    nohup "$(git rev-parse --show-toplevel)/scripts/deploy-local.sh" "$local_sha" >"$log" 2>&1 </dev/null &
+    echo "Updating the local containers in the background. Progress: tail -f $log"
+  fi
+done
+exit 0

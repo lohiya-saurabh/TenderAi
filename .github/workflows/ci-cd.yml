@@ -3,7 +3,7 @@ name: TenderPulse AI CI/CD & Production AWS Deployment
 on:
   # Pushes to develop and main are checked only. A push to production is the only thing that
   # builds images and deploys to AWS, and only while the repository variable AWS_DEPLOY_ENABLED
-  # is 'true' (unset means off); main is what runs on a local machine (infrastructure/serve).
+  # is 'true' (unset means off).
   push:
     branches:
       - develop

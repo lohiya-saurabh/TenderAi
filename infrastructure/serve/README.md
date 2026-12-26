@@ -86,6 +86,18 @@ If something fails:
 docker compose logs --tail 100 api ai web
 ```
 
+## Update it on every push to `develop`
+
+`scripts/deploy-local.sh` runs the newest pushed `develop` on this machine without AWS: `docker-compose.local.yml` adds LocalStack in place of S3 and SQS. To have a push to `develop` from this machine start it, give it a separate worktree with its own `infrastructure/serve/.env` (the AWS values can stay empty), once:
+
+```bash
+git config tenderpulse.localDeployDir /path/to/that/worktree
+```
+
+The push hook then runs it in the background, and a notification says when the new version is up or why it failed. If the build fails, the old version keeps running. Follow it with `tail -f .git/deploy-local.log`. It does not wait for CI, and merges made on GitHub do not start it: run the script by hand for those.
+
+LocalStack keeps uploaded files in memory, so they are lost when its container restarts. Reading a tender still needs a model key in `.env`. To switch it off, run `git config --unset tenderpulse.localDeployDir`.
+
 ## Open it to the internet
 
 You need a domain on Cloudflare.
