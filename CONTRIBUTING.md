@@ -48,7 +48,7 @@ Branches follow the standard prefix structure:
 
 ## 3. Pull Request & Quality Gate Requirements
 
-Work is merged into `develop`. `main` only ever receives merges from `develop`; CI rejects anything else (see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) §2).
+Work is merged into `develop`. `main` only ever receives merges from `develop`, and `production`, the only branch that deploys to AWS, only ever receives `main`. CI enforces this (see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) §2).
 
 Before any PR is merged:
 
