@@ -1,5 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { apiGet, setTokens, clearTokens, getAccessToken, setOnAuthExpired } from '@/api/client.js';
+import {
+  apiGet,
+  setTokens,
+  clearTokens,
+  getAccessToken,
+  setOnAuthExpired,
+  resolveUrl,
+} from '@/api/client.js';
 
 describe('API Client', () => {
   beforeEach(() => {
@@ -274,5 +281,28 @@ describe('API Client — request cancellation', () => {
     await firstReq;
     expect(second.signal.aborted).toBe(false);
     second.abort();
+  });
+});
+
+describe('API Client — base URL', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('sends API paths to VITE_API_URL when it is set', () => {
+    vi.stubEnv('VITE_API_URL', 'https://api.example.com/');
+    expect(resolveUrl('/api/v1/auth/register')).toBe(
+      'https://api.example.com/api/v1/auth/register',
+    );
+  });
+
+  it('keeps API paths on the web origin when it is not set', () => {
+    vi.stubEnv('VITE_API_URL', '');
+    expect(resolveUrl('/api/v1/bids')).toBe('/api/v1/bids');
+  });
+
+  it('leaves absolute storage links unchanged', () => {
+    vi.stubEnv('VITE_API_URL', 'https://api.example.com');
+    expect(resolveUrl('https://bucket.example.com/f.pdf')).toBe('https://bucket.example.com/f.pdf');
   });
 });

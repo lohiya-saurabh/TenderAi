@@ -87,17 +87,11 @@ interface CustomWindow {
   location?: Location;
 }
 
-interface CustomImportMeta {
-  env?: {
-    VITE_API_URL?: string;
-  };
-}
-
 /** Resolve API Base URL from Vite build env or dynamic window configuration */
 export function getApiBaseUrl(): string {
-  const meta = import.meta as unknown as CustomImportMeta;
-  if (meta?.env?.VITE_API_URL) {
-    return meta.env.VITE_API_URL;
+  // Vite only replaces the literal `import.meta.env.VITE_API_URL`; through an alias it is undefined.
+  if (import.meta.env.VITE_API_URL) {
+    return import.meta.env.VITE_API_URL;
   }
   if (typeof window !== 'undefined') {
     const win = window as unknown as CustomWindow;

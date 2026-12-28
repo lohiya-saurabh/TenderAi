@@ -13,7 +13,7 @@ import {
   isVerified,
 } from '@/components/company/companyProfileData.js';
 import { getCompanyEvidenceDownloadUrl } from '@/api/companies.js';
-import { getAccessToken } from '@/api/client.js';
+import { getAccessToken, resolveUrl } from '@/api/client.js';
 import {
   Search,
   X,
@@ -44,9 +44,10 @@ export const CompanyProfileView: React.FC<CompanyProfileViewProps> = ({
   const [downloadingDocId, setDownloadingDocId] = useState<string | null>(null);
   const [filterStatus, setFilterStatus] = useState<CapabilityStatus | 'ALL'>('ALL');
   const matchesFilter = (st: CapabilityStatus) =>
-    filterStatus === 'ALL' || st === filterStatus || (filterStatus === 'VERIFIED' && isVerified(st));
+    filterStatus === 'ALL' ||
+    st === filterStatus ||
+    (filterStatus === 'VERIFIED' && isVerified(st));
   const [searchQuery, setSearchQuery] = useState('');
-
 
   const matchedDoc = profile.evidenceVault.find(
     (d) => d.id === selectedDocPreview || d.fileName === selectedDocPreview,
@@ -72,7 +73,9 @@ export const CompanyProfileView: React.FC<CompanyProfileViewProps> = ({
           const query = new URLSearchParams({ disposition: 'inline' });
           if (token) query.set('token', token);
           setPreviewUrl(
-            `/api/v1/companies/${encodeURIComponent(profile.companyId)}/evidence/${encodeURIComponent(docId)}/download?${query.toString()}`,
+            resolveUrl(
+              `/api/v1/companies/${encodeURIComponent(profile.companyId)}/evidence/${encodeURIComponent(docId)}/download?${query.toString()}`,
+            ),
           );
         }
       })
@@ -82,7 +85,9 @@ export const CompanyProfileView: React.FC<CompanyProfileViewProps> = ({
         const query = new URLSearchParams({ disposition: 'inline' });
         if (token) query.set('token', token);
         setPreviewUrl(
+          resolveUrl(
             `/api/v1/companies/${encodeURIComponent(profile.companyId)}/evidence/${encodeURIComponent(docId)}/download?${query.toString()}`,
+          ),
         );
       })
       .finally(() => {
@@ -110,7 +115,9 @@ export const CompanyProfileView: React.FC<CompanyProfileViewProps> = ({
         });
         if (token) query.set('token', token);
         window.open(
-          `/api/v1/companies/${encodeURIComponent(profile.companyId)}/evidence/${encodeURIComponent(docId)}/download?${query.toString()}`,
+          resolveUrl(
+            `/api/v1/companies/${encodeURIComponent(profile.companyId)}/evidence/${encodeURIComponent(docId)}/download?${query.toString()}`,
+          ),
           '_blank',
         );
       }
@@ -122,14 +129,15 @@ export const CompanyProfileView: React.FC<CompanyProfileViewProps> = ({
       });
       if (token) query.set('token', token);
       window.open(
-        `/api/v1/companies/${encodeURIComponent(profile.companyId)}/evidence/${encodeURIComponent(docId)}/download?${query.toString()}`,
+        resolveUrl(
+          `/api/v1/companies/${encodeURIComponent(profile.companyId)}/evidence/${encodeURIComponent(docId)}/download?${query.toString()}`,
+        ),
         '_blank',
       );
     } finally {
       setDownloadingDocId(null);
     }
   };
-
 
   const filteredRegistrations = profile.registrations
     .filter((r) => matchesFilter(r.status))
@@ -199,9 +207,7 @@ export const CompanyProfileView: React.FC<CompanyProfileViewProps> = ({
 
           {/* Filter Pills */}
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-2xs font-semibold text-muted-foreground mr-1">
-              Filter:
-            </span>
+            <span className="text-2xs font-semibold text-muted-foreground mr-1">Filter:</span>
             {(['ALL', 'VERIFIED', 'EXPIRING_SOON', 'EXPIRED', 'NEEDS_REVIEW'] as const).map(
               (st) => (
                 <button

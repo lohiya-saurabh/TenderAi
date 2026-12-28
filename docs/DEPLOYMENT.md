@@ -73,6 +73,8 @@ Stage 7 assumes an AWS role through GitHub OIDC (no static keys), then:
 
 No step ignores an error: a deploy that does not reach healthy tasks is a red run.
 
+**API address of the SPA.** Set the `VITE_API_URL` repository variable to the API's origin (for example `https://api.example.com`, no path) whenever the web origin does not forward `/api` to the API. An S3 website cannot: it answers a `POST` with 405. The value is baked in when stage 6a builds the SPA, so changing it needs a new build. Left empty, the SPA calls `/api/v1` on its own origin, which is what the nginx setups and the Vite dev server expect. When the variable is empty, `window.__API_BASE_URL__`, set by a script in `index.html` before the bundle, is used instead. Code must read the variable as the literal `import.meta.env.VITE_API_URL` (`apps/web/src/api/client.ts`): Vite does not replace it through an alias.
+
 `playwright.yml` runs the browser tests on PRs into `develop` and pushes to `develop` (not on `main`, which only receives code that passed there) and uploads the report. Branch protection and the OIDC role are set up with `scripts/setup-github-branch-rules.sh` and `scripts/setup-aws-github-oidc-role.sh`.
 
 **Branching.** Work lands on `develop`; `main` is only ever a merge from `develop`, and `production` only ever a promotion of `main` (see [CONTRIBUTING.md](../CONTRIBUTING.md)). A push to `develop` can also update containers on your own machine, without AWS ([`infrastructure/serve`](../infrastructure/serve/README.md)). To promote `main` (this deploys only when `AWS_DEPLOY_ENABLED` is `true`):
